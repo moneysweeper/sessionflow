@@ -1,0 +1,80 @@
+<!doctype html><html lang=ko><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>SessionFlow | 세션 차트</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#090e17;color:#edf3ff;font:14px Arial,"Noto Sans KR",sans-serif}header,section,article,dialog{background:#101723;border:1px solid #253043}header{border-width:0 0 1px}main,nav{width:92%;max-width:1440px;margin:auto}nav,.row,button,.group{display:flex;align-items:center;gap:12px}nav{height:68px;gap:30px}strong{font-size:21px;letter-spacing:-.7px}button{font:inherit;color:#a4b1c6;background:transparent;border:0;cursor:pointer;padding:9px;border-radius:7px;justify-content:center;gap:7px}button:hover,.active{color:#51e5ce;background:#193439}nav button{height:100%;border-radius:0}nav .active{background:none;border-bottom:2px solid}i{color:#47dec4;font-style:normal}.push{margin-left:auto}small,.muted,time{color:#92a1b7;font-size:13px}time{font-variant-numeric:tabular-nums}h1{font-size:26px;letter-spacing:-1px;margin:0}main>.row{margin:29px 0 19px}.outline,.group{border:1px solid #2b374a;background:#141d2c;border-radius:8px;padding:9px 13px;color:#d4deed}.group{gap:2px;padding:3px;background:#0b111c}.group button{padding:6px 12px;font-size:13px}section,article,dialog{border-radius:15px;overflow:hidden}.bar{padding:18px 22px;border-bottom:1px solid #233043;flex-wrap:wrap}.btc{font:bold 24px Arial;background:#f99a17;border-radius:50%;width:35px;height:35px;text-align:center;line-height:35px;color:white;transform:rotate(13deg)}.price{padding-left:20px;border-left:1px solid #334055;font-size:20px}.tag{background:#1c2636;color:#acbbcf;font-size:12px;padding:5px 9px;border-radius:6px}#chart{width:100%;height:clamp(375px,46vh,570px);display:block;cursor:crosshair}#read{padding:15px 22px 0;font-size:12px;color:#99abc1;min-height:33px;word-spacing:4px}h2{font-size:19px;margin:0}#cards{display:grid;grid-template-columns:repeat(4,1fr);gap:15px}article{position:relative;padding:19px;isolation:isolate;background:linear-gradient(115deg,#111925 45%,color-mix(in srgb,var(--c) 9%,#111925))}article b{font-size:16px}article b:before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c);margin-right:9px}article strong{display:block;font-size:21px;margin:17px 0 9px}article svg{position:absolute;bottom:0;right:0;z-index:-1;opacity:.36;width:43%}article button{padding:2px;color:var(--c)}footer{color:#8797ae;font-size:13px;margin:18px 0 40px;line-height:1.8}dialog{color:inherit;padding:25px;width:min(460px,95vw);line-height:1.7;overflow:auto}dialog::backdrop{background:#030712bc}input{color-scheme:dark;background:#1b2637;color:white;border:1px solid #35445b;padding:6px;border-radius:6px;min-width:0}label{display:flex;align-items:center;gap:6px;margin:16px 0}dialog b{color:#52dfca}svg{vertical-align:middle}body.zoom section{position:fixed;inset:0;z-index:4;display:flex;flex-direction:column}body.zoom #chart{flex:1;min-height:0}
+@media(max-width:900px){#cards{grid-template-columns:1fr 1fr}.bar{gap:8px}.group{margin-left:0}nav{gap:8px}time{font-size:11px}.price{font-size:16px;padding-left:9px}}
+@media(max-width:650px){time,.hide{display:none}nav{height:56px}nav button{font-size:12px;padding:6px}nav strong{margin-right:auto;font-size:17px}.bar{padding:13px 10px}.bar strong{font-size:15px}.btc{width:25px;height:25px;font-size:18px;line-height:25px}.group{margin-right:auto}.group button{padding:6px 9px}article{padding:13px}article strong{font-size:16px}article b{font-size:14px}#cards{gap:8px}h1{font-size:21px}#read{padding:10px;font-size:11px;word-spacing:0}main>.row{margin:20px 0 14px}article small{font-size:11px}}
+</style>
+<header><nav><strong><svg width="32" height="30" stroke="#48e4c7" stroke-width="4" stroke-linecap="round"><path d="M4 15v9M13 7v12M22 10v5"/><path stroke-width="1.6" d="M4 10v19M13 2v22M22 5v16"/></svg> Session<i>Flow</i></strong><button class=active onclick="scrollTo(0,0)">세션 차트</button><button onclick="guide.showModal()">전략 가이드</button><time class=push id=clock></time></nav></header>
+<main><div class=row><h1>세션 차트</h1><span class=tag>예시 데이터</span><button class="push outline" onclick="edit()"><svg width="17" height="17" stroke="currentColor" fill="#141d2c" stroke-width="1.6"><path d="M1 5h15M1 12h15"/><circle cx="6" cy="5" r="2.3"/><circle cx="11" cy="12" r="2.3"/></svg>세션 설정</button></div>
+<section><div class="row bar"><span class=btc>₿</span><strong>BTC/USDT</strong><small class=hide>비트코인</small><strong class=price id=price></strong><i id=change></i><div class="group push" id=intervals></div><button class=outline id=levels onclick="lines=!lines;draw()">고저점</button><button title="차트 확대 및 축소" onclick="document.body.classList.toggle('zoom')"><svg width="16" height="16" stroke="currentColor" stroke-width="1.6" fill="none"><path d="M1 6V1H6M10 1h5v5M15 10v5h-5M6 15H1v-5"/></svg></button></div>
+<div id=read></div><canvas id=chart></canvas></section>
+<div class=row><h2>세션 시간표</h2><small>한국 시간 (UTC+9)</small><button class=push onclick="visible.fill(true);render()">전체 표시</button></div><div id=cards></div>
+<footer>영상 기준으로 한국 시간을 가정했습니다. 기본값 중 런던·뉴욕 종료와 런던 마감 구간은 추정치입니다. 서머타임은 자동 적용되지 않습니다.<br>BTC/USDT 모의 차트로 전략을 설명합니다. 실제 거래 가격이나 매매 신호가 아닙니다. <a href="index.html" download="SessionFlow.html" style="color:#64cabc">홈페이지 저장</a></footer></main>
+<dialog id=guide><h2>AMD 전략 가이드</h2><p><b>01　아시아 · 축적</b><br>노란 구간에서 횡보하는 가격의 고점과 저점을 표시합니다. 차트의 노란 점선이 이 범위입니다.</p><p><b>02　런던 · 가짜 돌파</b><br>이 예시에서는 런던 가격이 아시아 저점 아래로 내려갔다가 범위 안으로 복귀합니다. 고점 위에서 복귀하면 반대 시나리오입니다.</p><p><b>03　뉴욕 · 방향 확인</b><br>저점 이탈 후 복귀했다면 상승, 고점 돌파 후 복귀했다면 하락 가능성을 살핍니다. 영상에서는 급등락으로 첫째와 셋째 봉의 꼬리가 겹치지 않는 가격대(FVG)로 되돌아오는지 확인합니다.</p><p>런던 마감에는 추세 지속 또는 반전을 관찰합니다. 이 패턴은 매일 성립하지 않습니다.</p><button class="outline push" onclick="guide.close()">닫기</button></dialog>
+<dialog id=settings><h2>세션 설정</h2><small>한국 시간 · 종료 시각이 더 이르면 다음 날입니다.</small><form id=form><div id=fields></div><div class=row><button type=button onclick="fill(defaults)">초기화</button><button type=button class=push onclick="settings.close()">취소</button><button class=active>적용</button></div></form></dialog>
+<script>
+const names=['아시아','런던','뉴욕','런던 마감'],colors=['#f4bb48','#619fff','#ff7588','#b08bff'],desc=['축적 · 박스권 형성','조작 · 가짜 돌파','분배 · 추세 형성','마감 · 추세 확인'],defaults=[[600,780],[900,1080],[1200,1380],[1380,1500]],visible=names.map(()=>true)
+let sessions=defaults,step=15,lines=true,bars=[],hover=-1
+try{sessions=JSON.parse(localStorage.sfTimes)||defaults}catch{}
+function tick(){clock.textContent='◷  '+new Date().toLocaleTimeString('en-GB',{timeZone:'Asia/Seoul'})+'  KST'}tick();setInterval(tick,1000)
+const pad=n=>String(n).padStart(2,'0'),hm=m=>pad(Math.floor(m/60)%24)+':'+pad(m%60),fmt=n=>n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})
+function fill(s){fields.innerHTML=s.map(([a,b],i)=>'<label><span style="color:'+colors[i]+'">'+names[i]+'</span><input required class=push type=time value="'+hm(a)+'"> ~ <input required type=time value="'+hm(b)+'"></label>').join('')}
+function edit(){fill(sessions);settings.showModal()}
+form.onsubmit=e=>{e.preventDefault();let v=[...fields.querySelectorAll('input')].map(x=>x.valueAsNumber/60000);sessions=names.map((_,i)=>{let a=v[i*2],b=v[i*2+1];return [a,b<=a?b+1440:b]});try{localStorage.sfTimes=JSON.stringify(sessions)}catch{}settings.close();render()}
+const art=['M0 90h21V70h8v20h11L65 28l24 62h14V60h12v30h15M65 28V2m-8 39h16l-3 8H60zM49 63h32l-2 6H51zM52 90l13-29 12 29M47 76h36','M0 90h15V69l7-12 7 12v21h9V58l6 9 6-9 6 9 6-9v32h7V38h23v52h10V69h18V90M67 38l6-9 7-21 7 21 7 9M80 8V0M69 62h23M76 90V68m9 22V68M80 44a7 7 0 1 0 .1 14a7 7 0 1 0 -.1-14M80 46v5l4 2','M0 90h12V66h17V42h12v48h9V31h6V20h5V9h4v11h5v11h6v59h8V54h8V36h15v54h9V64h15M63 9V0M57 39v46m6-46v46m6-46v46m29-43v38','M0 90h130M12 90V40l6-11 6 11v50m0-46h14l6-13 6 13v46M83 90V44l6-13 6 13h13l6-15 6 11v50M50 44h33M0 71q14 0 18-31M50 44q16 43 33 0M114 40q5 30 16 31M0 76h130M25 90V55h12v35m59 0V55h11v35']
+function render(){
+intervals.innerHTML=[5,15,30,60].map(n=>'<button class="'+(step===n?'active':'')+'" onclick="step='+n+';render()">'+(n===60?'1시간':n+'분')+'</button>').join('')
+cards.innerHTML=sessions.map(([a,b],i)=>'<article style="--c:'+colors[i]+';opacity:'+(visible[i]?1:.55)+'"><div class=row><b>'+names[i]+'</b><button class=push title="구간 표시 전환" onclick="visible['+i+']=!visible['+i+'];render()"><svg style="position:static;width:19px;opacity:1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/>'+(visible[i]?'':'<path d="M2 2L22 22"/>')+'</svg></button></div><strong>'+hm(a)+' – '+hm(b)+'</strong><small>'+desc[i]+'</small><svg viewBox="0 0 130 90" fill="none" stroke="var(--c)" stroke-width="1.5"><path d="'+art[i]+'"/></svg></article>').join('')
+draw()}
+const c=chart.getContext('2d'),up='#28d6b0',down='#ff6076'
+let seed=47,rand=()=>((seed=seed*16807%2147483647)/2147483647)
+const path=[0,150,45,270,320,245,380,180,305,240,360,250,160,250,295,105,-280,-420,-105,-180,160,280,125,340,260,405,300,395,810,970,780,865,1260,1380,1150,1220,1430,1260,1400,1490,1300,1390]
+let last=94500
+const data=Array.from({length:576},(_,j)=>{
+let t=(j*5-480)/30,k=Math.floor(t),p=path[k]??Math.sin(t)*170,q=path[k+1]??Math.sin(t+1)*170,o=last
+last=94500+p+(q-p)*(t-k)+(rand()-.5)*162
+return {o,h:Math.max(last,o)+rand()*75,l:Math.min(last,o)-rand()*75,z:last,v:rand()*55+Math.abs(last-o)*.28}})
+let left,right,w
+function draw(){
+levels.style.color=lines?up:''
+let W=chart.clientWidth,H=chart.clientHeight,d=devicePixelRatio,small=W<670
+chart.width=W*d;chart.height=H*d;c.scale(d,d)
+left=Math.floor(Math.min(480,...sessions.map(s=>s[0]))/60)*60;right=Math.ceil(Math.max(1560,...sessions.map(s=>s[1]))/60)*60
+bars=[]
+for(let j=left;j<right;j+=step){let a=data.slice(j/5,(j+step)/5);bars.push({t:j,o:a[0].o,z:a.at(-1).z,h:Math.max(...a.map(b=>b.h)),l:Math.min(...a.map(b=>b.l)),v:a.reduce((s,b)=>s+b.v,0)})}
+let end=bars.at(-1),pct=(end.z/bars[0].o-1)*100
+price.textContent=fmt(end.z);change.textContent=(pct>=0?'+':'')+pct.toFixed(2)+'%';change.style.color=pct>=0?up:down
+let L=small?6:22,R=W-(small?64:86),B=H-34,x=t=>L+(t-left)/(right-left)*(R-L),hi=Math.max(...bars.map(b=>b.h)),lo=Math.min(...bars.map(b=>b.l)),y=p=>58+(hi-p)/(hi-lo)*(B*.78-58)
+w=(R-L)/bars.length
+function rect(a,b,u,v,col){c.fillStyle=col;c.fillRect(a,b,u,v)}
+function line(a,b,u,v,col,dash=[]){c.strokeStyle=col;c.setLineDash(dash);c.beginPath();c.moveTo(a,b);c.lineTo(u,v);c.stroke()}
+function txt(s,a,b,col='#8595ad',size=11,align='center'){c.font=size+'px Arial,sans-serif';c.fillStyle=col;c.textAlign=align;c.fillText(s,a,b)}
+for(let t=left;t<right;t+=60*Math.ceil((right-left)/60*59/(R-L))){line(x(t),10,x(t),B,'#1b2636');txt(hm(t),Math.max(20,x(t)),B+20)}
+for(let n=Math.ceil(lo/400)*400;n<hi+200;n+=400){line(L,y(n),R,y(n),'#222d3b');txt(n.toLocaleString('en-US'),R+9,y(n)+4,'#90a0b7',11,'left')}
+let occupied=-1
+sessions.map((s,i)=>[...s,i]).sort((a,b)=>a[0]-b[0]).forEach(([a,b,i])=>{
+if(!visible[i])return
+let A=x(a),D=x(b),col=colors[i]
+rect(A,9,D-A,B-9,col+'13');for(let X of [A,D])line(X,9,X,B,col+'77',[4,4])
+let label=names[i],width=label.length*(small?10:13)+12,mid=Math.min(R-width/2,Math.max(L+width/2,(D+A)/2)),top=mid-width/2<occupied?32:10
+occupied=mid+width/2
+rect(mid-width/2,top,width,21,col+'21');txt(label,mid,top+15,col,small?10:13)
+if(lines){let arr=data.slice(Math.ceil(a/5),Math.ceil(b/5));if(arr.length)for(let val of [Math.max(...arr.map(f=>f.h)),Math.min(...arr.map(f=>f.l))])line(A,y(val),i?D:R,y(val),col+'ad',[5,4])}
+})
+let vmax=Math.max(...bars.map(b=>b.v))
+bars.forEach(b=>{
+let X=x(b.t)+w/2,col=b.z>b.o?up:down,u=w*.69
+line(X,y(b.h),X,y(b.l),col);rect(X-u/2,y(Math.max(b.z,b.o)),u,Math.max(1,Math.abs(y(b.z)-y(b.o))),col)
+rect(X-u/2,B,u,-b.v/vmax*H*.14,col+'60')
+})
+let col=end.z>end.o?up:down,Y=y(end.z)
+line(L,Y,R,Y,col,[3,4]);rect(R,Y-10,W-R-2,20,col);txt(fmt(end.z),(W+R)/2,Y+4,'#08101b',small?10:12)
+let b=bars[hover]||end
+if(b!==end||hover===bars.length-1){let X=x(b.t)+w/2;line(X,8,X,B,'#b3bbc8',[4,4]);rect(X-20,B,40,23,'#364761');txt(hm(b.t),X,B+16,'white')}
+read.innerHTML=hm(b.t)+'　'+['시','고','저','종'].map((s,i)=>s+' <span style="color:'+(b.z>b.o?up:down)+'">'+fmt([b.o,b.h,b.l,b.z][i])+'</span>').join('　')
+}
+chart.onpointermove=e=>{hover=Math.floor((e.offsetX-(chart.clientWidth<670?6:22))/w);draw()}
+chart.onpointerleave=()=>{hover=-1;draw()}
+onkeydown=e=>{if(e.key==='Escape')document.body.classList.remove('zoom')}
+render();new ResizeObserver(draw).observe(chart)
+</script></html>
