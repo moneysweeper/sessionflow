@@ -15,15 +15,36 @@
 <main><div class=row><h1>세션 차트</h1><span class=tag>예시 데이터</span><button class="push outline" onclick="edit()"><svg width="17" height="17" stroke="currentColor" fill="#141d2c" stroke-width="1.6"><path d="M1 5h15M1 12h15"/><circle cx="6" cy="5" r="2.3"/><circle cx="11" cy="12" r="2.3"/></svg>세션 설정</button></div>
 <section><div class="row bar"><div class="row pair"><span class=btc id=coinIcon></span><strong id=pairName></strong><span>▾</span><small class=hide id=coinName></small><select id=market aria-label="암호화폐 선택"></select></div><strong class=price id=price></strong><i id=change></i><div class="group push" id=intervals></div><button class=outline id=levels onclick="lines=!lines;draw()">고저점</button><button title="차트 확대 및 축소" onclick="document.body.classList.toggle('zoom')"><svg width="16" height="16" stroke="currentColor" stroke-width="1.6" fill="none"><path d="M1 6V1H6M10 1h5v5M15 10v5h-5M6 15H1v-5"/></svg></button></div>
 <div id=read></div><canvas id=chart></canvas></section>
-<div class=row><h2>세션 시간표</h2><small>한국 시간 (UTC+9)</small><button class=push onclick="visible.fill(true);render()">전체 표시</button></div><div id=cards></div>
-<footer>영상 기준으로 한국 시간을 가정했습니다. 기본값 중 런던·뉴욕 종료와 런던 마감 구간은 추정치입니다. 서머타임은 자동 적용되지 않습니다.<br>선택한 종목의 모의 차트로 전략을 설명합니다. 실제 거래 가격이나 매매 신호가 아닙니다. <a href="index.html" download="SessionFlow.html" style="color:#64cabc">홈페이지 저장</a></footer></main>
+<div class=row><h2>세션 시간표</h2><small>한국 시간 (UTC+9)</small><button class=push onclick="visible.fill(true);render()">전체 표시</button></div><div id=season class=muted style="margin:-4px 0 14px;line-height:1.7"></div><div id=cards></div>
+<footer>영상 기준으로 한국 시간을 가정했습니다. 기본값 중 런던·뉴욕 종료와 런던 마감 구간은 추정치입니다. 영국과 미국의 서머타임을 각각 자동 반영합니다. 런던 마감은 영국 기준이며 00시 이후 마감 구간은 다음 날입니다.<br>선택한 종목의 모의 차트로 전략을 설명합니다. 실제 거래 가격이나 매매 신호가 아닙니다. <a href="index.html" download="SessionFlow.html" style="color:#64cabc">홈페이지 저장</a></footer></main>
 <dialog id=guide><h2>AMD 전략 가이드</h2><p><b>01　아시아 · 축적</b><br>노란 구간에서 횡보하는 가격의 고점과 저점을 표시합니다. 차트의 노란 점선이 이 범위입니다.</p><p><b>02　런던 · 가짜 돌파</b><br>이 예시에서는 런던 가격이 아시아 저점 아래로 내려갔다가 범위 안으로 복귀합니다. 고점 위에서 복귀하면 반대 시나리오입니다.</p><p><b>03　뉴욕 · 방향 확인</b><br>저점 이탈 후 복귀했다면 상승, 고점 돌파 후 복귀했다면 하락 가능성을 살핍니다. 영상에서는 급등락으로 첫째와 셋째 봉의 꼬리가 겹치지 않는 가격대(FVG)로 되돌아오는지 확인합니다.</p><p>런던 마감에는 추세 지속 또는 반전을 관찰합니다. 이 패턴은 매일 성립하지 않습니다.</p><button class="outline push" onclick="guide.close()">닫기</button></dialog>
-<dialog id=settings><h2>세션 설정</h2><small>한국 시간 · 종료 시각이 더 이르면 다음 날입니다.</small><form id=form><div id=fields></div><div class=row><button type=button onclick="fill(defaults)">초기화</button><button type=button class=push onclick="settings.close()">취소</button><button class=active>적용</button></div></form></dialog>
+<dialog id=settings><h2>세션 설정</h2><small>서머타임 기간의 한국 시간으로 입력하세요. 표준시에는 런던·런던 마감과 뉴욕이 각 지역 일정에 따라 한 시간씩 늦춰집니다. 아시아 시간은 고정됩니다.</small><form id=form><div id=fields></div><div class=row><button type=button onclick="fill(defaults)">초기화</button><button type=button class=push onclick="settings.close()">취소</button><button class=active>적용</button></div></form></dialog>
 <script>
 const names=['아시아','런던','뉴욕','런던 마감'],colors=['#f4bb48','#619fff','#ff7588','#b08bff'],desc=['축적 · 박스권 형성','조작 · 가짜 돌파','분배 · 추세 형성','마감 · 추세 확인'],defaults=[[600,780],[900,1080],[1200,1380],[1380,1500]],visible=names.map(()=>true)
-let sessions=defaults,step=15,lines=true,bars=[],hover=-1
-try{sessions=JSON.parse(localStorage.sfTimes)||defaults}catch{}
-function tick(){clock.textContent='◷  '+new Date().toLocaleTimeString('en-GB',{timeZone:'Asia/Seoul'})+'  KST'}tick();setInterval(tick,1000)
+let baseTimes=defaults,sessions=defaults,step=15,lines=true,bars=[],hover=-1
+try{baseTimes=JSON.parse(localStorage.sfTimes)||defaults}catch{}
+// The chart represents one Seoul trading date, including its overnight close.
+const seoulClock=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Seoul',timeStyle:'medium'})
+const tradingDate=now=>new Date(now.getTime()+9*3600000).toISOString().slice(0,10)
+let shownDay
+function updateSchedule(day=tradingDate(new Date())){
+ shownDay=day
+ // At 09 UTC both regions have completed any clock change for this date.
+ const ref=new Date(day+'T09:00:00Z')
+ const hour=timeZone=>Number(new Intl.DateTimeFormat('en-GB',{timeZone,hour:'2-digit',hourCycle:'h23'}).format(ref))
+ const uk=hour('Europe/London')===10, us=hour('America/New_York')===5
+ const shifts=[0,uk?0:60,us?0:60,uk?0:60]
+ sessions=baseTimes.map((pair,i)=>pair.map(t=>t+shifts[i]))
+ season.textContent=day+' KST · 자동 적용　런던 '+(uk?'서머타임 (BST)':'표준시 (GMT)')+' · 뉴욕 '+(us?'서머타임 (EDT)':'표준시 (EST)')
+}
+function tick(){
+ const now=new Date(),day=tradingDate(now)
+ clock.textContent='◷  '+seoulClock.format(now)+'  KST'
+ if(day!==shownDay){updateSchedule(day);render()}
+}
+updateSchedule()
+setInterval(tick,1000)
+document.addEventListener('visibilitychange',tick)
 const coins={
  BTC:['비트코인','₿','#f99a17',94500,2],
  ETH:['이더리움','♦','#627eea',3400,2],
@@ -37,12 +58,12 @@ try{if(Object.hasOwn(coins,localStorage.sfCoin))market.value=localStorage.sfCoin
 market.onchange=()=>{try{localStorage.sfCoin=market.value}catch{} switchCoin();render()}
 const pad=n=>String(n).padStart(2,'0'),hm=m=>pad(Math.floor(m/60)%24)+':'+pad(m%60),fmt=n=>n.toLocaleString('en-US',{minimumFractionDigits:decimals,maximumFractionDigits:decimals})
 function fill(s){fields.innerHTML=s.map(([a,b],i)=>'<label><span style="color:'+colors[i]+'">'+names[i]+'</span><input required class=push type=time value="'+hm(a)+'"> ~ <input required type=time value="'+hm(b)+'"></label>').join('')}
-function edit(){fill(sessions);settings.showModal()}
-form.onsubmit=e=>{e.preventDefault();let v=[...fields.querySelectorAll('input')].map(x=>x.valueAsNumber/60000);sessions=names.map((_,i)=>{let a=v[i*2],b=v[i*2+1];return [a,b<=a?b+1440:b]});try{localStorage.sfTimes=JSON.stringify(sessions)}catch{}settings.close();render()}
+function edit(){fill(baseTimes);settings.showModal()}
+form.onsubmit=e=>{e.preventDefault();let v=[...fields.querySelectorAll('input')].map(x=>x.valueAsNumber/60000);baseTimes=names.map((_,i)=>{let a=v[i*2],b=v[i*2+1];return [a,b<=a?b+1440:b]});try{localStorage.sfTimes=JSON.stringify(baseTimes)}catch{}settings.close();updateSchedule();render()}
 const art=['M0 90h21V70h8v20h11L65 28l24 62h14V60h12v30h15M65 28V2m-8 39h16l-3 8H60zM49 63h32l-2 6H51zM52 90l13-29 12 29M47 76h36','M0 90h15V69l7-12 7 12v21h9V58l6 9 6-9 6 9 6-9v32h7V38h23v52h10V69h18V90M67 38l6-9 7-21 7 21 7 9M80 8V0M69 62h23M76 90V68m9 22V68M80 44a7 7 0 1 0 .1 14a7 7 0 1 0 -.1-14M80 46v5l4 2','M0 90h12V66h17V42h12v48h9V31h6V20h5V9h4v11h5v11h6v59h8V54h8V36h15v54h9V64h15M63 9V0M57 39v46m6-46v46m6-46v46m29-43v38','M0 90h130M12 90V40l6-11 6 11v50m0-46h14l6-13 6 13v46M83 90V44l6-13 6 13h13l6-15 6 11v50M50 44h33M0 71q14 0 18-31M50 44q16 43 33 0M114 40q5 30 16 31M0 76h130M25 90V55h12v35m59 0V55h11v35']
 function render(){
 intervals.innerHTML=[5,15,30,60].map(n=>'<button class="'+(step===n?'active':'')+'" onclick="step='+n+';render()">'+(n===60?'1시간':n+'분')+'</button>').join('')
-cards.innerHTML=sessions.map(([a,b],i)=>'<article style="--c:'+colors[i]+';opacity:'+(visible[i]?1:.55)+'"><div class=row><b>'+names[i]+'</b><button class=push title="구간 표시 전환" onclick="visible['+i+']=!visible['+i+'];render()"><svg style="position:static;width:19px;opacity:1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/>'+(visible[i]?'':'<path d="M2 2L22 22"/>')+'</svg></button></div><strong>'+hm(a)+' – '+hm(b)+'</strong><small>'+desc[i]+'</small><svg viewBox="0 0 130 90" fill="none" stroke="var(--c)" stroke-width="1.5"><path d="'+art[i]+'"/></svg></article>').join('')
+cards.innerHTML=sessions.map(([a,b],i)=>'<article style="--c:'+colors[i]+';opacity:'+(visible[i]?1:.55)+'"><div class=row><b>'+names[i]+'</b><button class=push title="구간 표시 전환" onclick="visible['+i+']=!visible['+i+'];render()"><svg style="position:static;width:19px;opacity:1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/>'+(visible[i]?'':'<path d="M2 2L22 22"/>')+'</svg></button></div><strong>'+(a>=1440?'익일 ':'')+hm(a)+' – '+hm(b)+'</strong><small>'+desc[i]+'</small><svg viewBox="0 0 130 90" fill="none" stroke="var(--c)" stroke-width="1.5"><path d="'+art[i]+'"/></svg></article>').join('')
 draw()}
 const c=chart.getContext('2d'),up='#28d6b0',down='#ff6076'
 function switchCoin(){
@@ -106,5 +127,5 @@ read.innerHTML=hm(b.t)+'　'+['시','고','저','종'].map((s,i)=>s+' <span styl
 chart.onpointermove=e=>{hover=Math.floor((e.offsetX-(chart.clientWidth<670?6:22))/w);draw()}
 chart.onpointerleave=()=>{hover=-1;draw()}
 onkeydown=e=>{if(e.key==='Escape')document.body.classList.remove('zoom')}
-render();new ResizeObserver(draw).observe(chart)
+tick();render();new ResizeObserver(draw).observe(chart)
 </script></html>
