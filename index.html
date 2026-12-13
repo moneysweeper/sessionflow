@@ -31,10 +31,13 @@ main{padding-top:14px}
 #sessionEdit{width:40px;height:40px;padding:0}
 @media(max-width:650px){#sessionEdit{margin-left:auto}}
 @media(max-width:374px){.bar{column-gap:4px;padding-inline:6px}.bar strong,#change{font-size:13px}.price{padding-left:4px}#sessionEdit{width:32px}}
+#barClose{color:#51e5ce;white-space:nowrap}
+#barClose:not(:empty)::before{content:" · ";color:#92a1b7}
+#stamp{font-variant-numeric:tabular-nums;font-size:clamp(10px,3vw,12px)}
 </style>
 <header><nav><strong><svg width="32" height="30" stroke="#48e4c7" stroke-width="4" stroke-linecap="round"><path d="M4 15v9M13 7v12M22 10v5"/><path stroke-width="1.6" d="M4 10v19M13 2v22M22 5v16"/></svg> Session<i>Flow</i></strong><button class=active onclick="scrollTo(0,0)">세션 차트</button><button onclick="guide.showModal()">전략 가이드</button><time class=push id=clock></time></nav></header>
 <main aria-label="세션 차트"><section><div class="row bar"><div class="row pair"><span class=btc id=coinIcon></span><strong id=pairName></strong><span>▾</span><small class=hide id=coinName></small><select id=market aria-label="암호화폐 선택"></select></div><strong class=price id=price></strong><i id=change></i><button id=sessionEdit aria-label="세션 설정" title="세션 설정" onclick="edit()"><svg width="20" height="20" viewBox="0 0 17 17" stroke="currentColor" fill="#141d2c" stroke-width="1.6"><path d="M1 5h15M1 12h15"/><circle cx="6" cy="5" r="2.3"/><circle cx="11" cy="12" r="2.3"/></svg></button><div class="group push" id=intervals></div><button title="차트 확대 및 축소" onclick="document.body.classList.toggle('zoom')"><svg width="16" height="16" stroke="currentColor" stroke-width="1.6" fill="none"><path d="M1 6V1H6M10 1h5v5M15 10v5h-5M6 15H1v-5"/></svg></button></div>
-<div class="row days"><button aria-label="이전 날짜" onclick="moveDay(-1)">‹</button><input id=dayPick type=date min="2017-08-17" aria-label="한국 날짜"><button id=forwardDay aria-label="다음 날짜" onclick="moveDay(1)">›</button><button onclick="goDay(tradingDate(new Date()))">오늘</button><small class=hide>↔ 차트를 좌우로 끌어 날짜 이동</small><small id=stamp></small></div><div id=read></div><canvas id=chart></canvas></section>
+<div class="row days"><button aria-label="이전 날짜" onclick="moveDay(-1)">‹</button><input id=dayPick type=date min="2017-08-17" aria-label="한국 날짜"><button id=forwardDay aria-label="다음 날짜" onclick="moveDay(1)">›</button><button onclick="goDay(tradingDate(new Date()))">오늘</button><small class=hide>↔ 차트를 좌우로 끌어 날짜 이동</small><small id=stamp><span id=syncText></span><span id=barClose></span></small></div><div id=read></div><canvas id=chart></canvas></section>
 <div class=row><h2>세션 시간표</h2><small>한국 시간 (UTC+9)</small><button class=push onclick="visible.fill(true);render()">전체 표시</button></div><div id=season class=muted style="margin:-4px 0 14px;line-height:1.7"></div><div id=cards></div>
 <footer>영상 기준으로 한국 시간을 가정했습니다. 기본값 중 런던·뉴욕 종료와 런던 마감 구간은 추정치입니다. 영국과 미국의 서머타임을 각각 자동 반영합니다. 런던 마감은 영국 기준이며 00시 이후 마감 구간은 다음 날입니다.<br>바이낸스 현물 · 일봉과 주봉에서는 장중 세션 표시가 생략됩니다 · 좌우로 끌어 날짜 이동 · 세션 설정에서 모의 차트 전환. 자정 이후 구간은 다음 날입니다. <a href="index.html" download="SessionFlow.html" style="color:#64cabc">홈페이지 저장</a></footer></main>
 <dialog id=guide><h2>AMD 전략 가이드</h2><p><b>01　아시아 · 축적</b><br>노란 구간에서 횡보하는 가격의 고점과 저점을 표시합니다. 차트의 노란 점선이 이 범위입니다.</p><p><b>02　런던 · 가짜 돌파</b><br>예를 들어 런던 가격이 아시아 저점 아래로 내려갔다가 범위 안으로 복귀하는 경우를 살펴봅니다. 고점 위에서 복귀하면 반대 시나리오입니다.</p><p><b>03　뉴욕 · 방향 확인</b><br>저점 이탈 후 복귀했다면 상승, 고점 돌파 후 복귀했다면 하락 가능성을 살핍니다. 영상에서는 급등락으로 첫째와 셋째 봉의 꼬리가 겹치지 않는 가격대(FVG)로 되돌아오는지 확인합니다.</p><p>런던 마감에는 추세 지속 또는 반전을 관찰합니다. 이 패턴은 매일 성립하지 않습니다.</p><button class="outline push" onclick="guide.close()">닫기</button></dialog>
@@ -142,7 +145,7 @@ function loadDay(){
  source.textContent=demo?'모의 차트 ⇄':'바이낸스 ⇄'
  switchCoin()
  lastSync=''
- stamp.textContent=demo?'모의 데이터 · 날짜는 세션 시간에만 적용':'시세 조회 중…'
+ syncText.textContent=demo?'모의 데이터 · 날짜는 세션 시간에만 적용':'시세 조회 중…'
  render()
  refresh()
 }
@@ -168,10 +171,10 @@ async function refresh(){
   }
   data=next
   lastSync=seoulClock.format(new Date())
-  stamp.textContent='↻ 10초 자동 갱신 · '+lastSync+' KST'
+  syncText.textContent='↻ 10초 자동 갱신 · '+lastSync+' KST'
   draw()
  }catch{
-  if(request===job&&!demo){stamp.textContent=(lastSync?'마지막 갱신 '+lastSync:'시세 연결 실패')+' · 10초마다 재시도';draw()}
+  if(request===job&&!demo){syncText.textContent=(lastSync?'마지막 갱신 '+lastSync:'시세 연결 실패')+' · 10초마다 재시도';draw()}
  }finally{clearTimeout(timer)}
 }
 let left,right,w
@@ -188,9 +191,10 @@ const axisLabel=t=>long?new Date(Date.parse(shownDay)+t*60000).toISOString().sli
 bars=[]
 for(let j=left;j<right;j+=step){let a=(long?data.slice(363+j/1440,363+(j+step)/1440):data.slice(j/5,(j+step)/5)).filter(Boolean);if(!a.length)continue;bars.push({t:j,o:a[0].o,z:a.at(-1).z,h:Math.max(...a.map(b=>b.h)),l:Math.min(...a.map(b=>b.l)),v:a.reduce((s,b)=>s+b.v,0)})}
 if(!bars.length){
+ barClose.textContent=""
  price.textContent='—';change.textContent='';change.title='';read.textContent=''
  c.fillStyle='#99abc1';c.textAlign='center';c.font='14px sans-serif'
- c.fillText(lastSync?'해당 날짜에 거래 데이터가 없습니다':stamp.textContent,W/2,H/2)
+ c.fillText(lastSync?'해당 날짜에 거래 데이터가 없습니다':syncText.textContent,W/2,H/2)
  return
 }
 const end=bars.at(-1),open09=data[long?363:108]?.o
@@ -227,6 +231,12 @@ rect(X-u/2,B,u,-b.v/vmax*H*.14,col+'60')
 let col=end.z>end.o?up:down,Y=y(end.z)
 line(L,Y,R,Y,col,[3,4]);rect(R,Y-10,W-R-2,20,col);txt(fmt(end.z),(W+R)/2,Y+4,'#08101b',small?10:12)
 let b=bars[hover]||end
+// Intraday offsets use KST midnight, daily and weekly offsets use 09:00 KST.
+const closeMinute=b.t+step+(long?540:0)
+const closeDate=new Date(Date.parse(shownDay)+closeMinute*60000).toISOString().slice(0,10)
+const prefix=long?closeDate.slice(5).replace('-','/')+' ':closeMinute>=1440?'익일 ':''
+barClose.textContent='봉 마감 '+prefix+hm(closeMinute)
+barClose.title=closeDate+' '+hm(closeMinute)+' KST' 
 if(b!==end||hover===bars.length-1){let X=x(b.t)+w/2;line(X,8,X,B,'#b3bbc8',[4,4]);rect(X-20,B,40,23,'#364761');txt(axisLabel(b.t),X,B+16,'white')}
 read.innerHTML='<span style="word-spacing:normal">등락률 기준 · 09:00 KST 시가 '+(open09>0?fmt(open09):'—')+'</span><br>'+axisLabel(b.t)+'　'+['시','고','저','종'].map((s,i)=>s+' <span style="color:'+(b.z>b.o?up:down)+'">'+fmt([b.o,b.h,b.l,b.z][i])+'</span>').join('　')
 }
