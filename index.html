@@ -34,6 +34,7 @@ main{padding-top:14px}
 #barClose{color:#51e5ce;white-space:nowrap}
 #barClose:not(:empty)::before{content:" · ";color:#92a1b7}
 #stamp{font-variant-numeric:tabular-nums;font-size:clamp(10px,3vw,12px)}
+@media(max-width:360px){#stamp{letter-spacing:-.35px}}
 </style>
 <header><nav><strong><svg width="32" height="30" stroke="#48e4c7" stroke-width="4" stroke-linecap="round"><path d="M4 15v9M13 7v12M22 10v5"/><path stroke-width="1.6" d="M4 10v19M13 2v22M22 5v16"/></svg> Session<i>Flow</i></strong><button class=active onclick="scrollTo(0,0)">세션 차트</button><button onclick="guide.showModal()">전략 가이드</button><time class=push id=clock></time></nav></header>
 <main aria-label="세션 차트"><section><div class="row bar"><div class="row pair"><span class=btc id=coinIcon></span><strong id=pairName></strong><span>▾</span><small class=hide id=coinName></small><select id=market aria-label="암호화폐 선택"></select></div><strong class=price id=price></strong><i id=change></i><button id=sessionEdit aria-label="세션 설정" title="세션 설정" onclick="edit()"><svg width="20" height="20" viewBox="0 0 17 17" stroke="currentColor" fill="#141d2c" stroke-width="1.6"><path d="M1 5h15M1 12h15"/><circle cx="6" cy="5" r="2.3"/><circle cx="11" cy="12" r="2.3"/></svg></button><div class="group push" id=intervals></div><button title="차트 확대 및 축소" onclick="document.body.classList.toggle('zoom')"><svg width="16" height="16" stroke="currentColor" stroke-width="1.6" fill="none"><path d="M1 6V1H6M10 1h5v5M15 10v5h-5M6 15H1v-5"/></svg></button></div>
@@ -61,11 +62,27 @@ function updateSchedule(day=tradingDate(new Date())){
  sessions=baseTimes.map((pair,i)=>pair.map(t=>t+shifts[i]+(pair[0]+shifts[i]<540?1440:0)))
  season.textContent=day+' KST 09시 ~ 다음 날 09시 · 자동 적용　런던 '+(uk?'서머타임 (BST)':'표준시 (GMT)')+' · 뉴욕 '+(us?'서머타임 (EDT)':'표준시 (EST)')
 }
+// The active candle follows the exchange clock, independently of chart hover and data polling.
+function updateCountdown(now=Date.now()){
+ if(!bars.length){barClose.textContent='';return}
+ if(!followToday){barClose.textContent='마감 완료';return}
+ const period=step*60000
+ // Binance weeks start Monday 00:00 UTC (09:00 KST).
+ const anchor=step===10080?Date.UTC(1970,0,5):0
+ const leftSeconds=Math.ceil((period-(now-anchor)%period)/1000)
+ const days=Math.floor(leftSeconds/86400)
+ const hours=Math.floor(leftSeconds/3600)%24
+ const minutes=Math.floor(leftSeconds/60)%60
+ const seconds=leftSeconds%60
+ const remaining=(days?days+'일 ':'')+(step>=60?pad(hours)+':':'')+pad(minutes)+':'+pad(seconds)
+ barClose.textContent='봉 마감까지 '+remaining
+}
 function tick(){
  const now=new Date(),day=tradingDate(now)
  clock.textContent='◷  '+seoulClock.format(now)+'  KST'
  dayPick.max=day;forwardDay.disabled=shownDay>=day
  if(followToday&&day!==shownDay)goDay(day)
+ updateCountdown(now.getTime())
 }
 updateSchedule()
 setInterval(tick,1000)
@@ -231,12 +248,7 @@ rect(X-u/2,B,u,-b.v/vmax*H*.14,col+'60')
 let col=end.z>end.o?up:down,Y=y(end.z)
 line(L,Y,R,Y,col,[3,4]);rect(R,Y-10,W-R-2,20,col);txt(fmt(end.z),(W+R)/2,Y+4,'#08101b',small?10:12)
 let b=bars[hover]||end
-// Intraday offsets use KST midnight, daily and weekly offsets use 09:00 KST.
-const closeMinute=b.t+step+(long?540:0)
-const closeDate=new Date(Date.parse(shownDay)+closeMinute*60000).toISOString().slice(0,10)
-const prefix=long?closeDate.slice(5).replace('-','/')+' ':closeMinute>=1440?'익일 ':''
-barClose.textContent='봉 마감 '+prefix+hm(closeMinute)
-barClose.title=closeDate+' '+hm(closeMinute)+' KST' 
+updateCountdown()
 if(b!==end||hover===bars.length-1){let X=x(b.t)+w/2;line(X,8,X,B,'#b3bbc8',[4,4]);rect(X-20,B,40,23,'#364761');txt(axisLabel(b.t),X,B+16,'white')}
 read.innerHTML='<span style="word-spacing:normal">등락률 기준 · 09:00 KST 시가 '+(open09>0?fmt(open09):'—')+'</span><br>'+axisLabel(b.t)+'　'+['시','고','저','종'].map((s,i)=>s+' <span style="color:'+(b.z>b.o?up:down)+'">'+fmt([b.o,b.h,b.l,b.z][i])+'</span>').join('　')
 }
