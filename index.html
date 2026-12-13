@@ -10,14 +10,22 @@
 .pair:hover,.pair span:last-of-type{color:#51e5ce}
 .pair .btc{transform:none;font-size:17px}
 @media(max-width:650px){.pair{gap:4px}.pair .btc{font-size:13px}}
+
+#chart{touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none}
+.days{padding:10px 14px 0;gap:5px;flex-wrap:wrap}
+.days button{padding:6px 10px;font-size:16px}
+.days button:disabled{opacity:.35;cursor:default}
+#stamp{font-size:12px;margin-left:auto}
+#source{color:#53dac8}
+@media(max-width:650px){#stamp{width:100%;text-align:right}.days{padding:8px 8px 0}#dayPick{width:140px}}
 </style>
 <header><nav><strong><svg width="32" height="30" stroke="#48e4c7" stroke-width="4" stroke-linecap="round"><path d="M4 15v9M13 7v12M22 10v5"/><path stroke-width="1.6" d="M4 10v19M13 2v22M22 5v16"/></svg> Session<i>Flow</i></strong><button class=active onclick="scrollTo(0,0)">세션 차트</button><button onclick="guide.showModal()">전략 가이드</button><time class=push id=clock></time></nav></header>
-<main><div class=row><h1>세션 차트</h1><span class=tag>예시 데이터</span><button class="push outline" onclick="edit()"><svg width="17" height="17" stroke="currentColor" fill="#141d2c" stroke-width="1.6"><path d="M1 5h15M1 12h15"/><circle cx="6" cy="5" r="2.3"/><circle cx="11" cy="12" r="2.3"/></svg>세션 설정</button></div>
+<main><div class=row><h1>세션 차트</h1><button id=source class=tag title="실제 시세와 모의 차트 전환">바이낸스 ▾</button><button class="push outline" onclick="edit()"><svg width="17" height="17" stroke="currentColor" fill="#141d2c" stroke-width="1.6"><path d="M1 5h15M1 12h15"/><circle cx="6" cy="5" r="2.3"/><circle cx="11" cy="12" r="2.3"/></svg>세션 설정</button></div>
 <section><div class="row bar"><div class="row pair"><span class=btc id=coinIcon></span><strong id=pairName></strong><span>▾</span><small class=hide id=coinName></small><select id=market aria-label="암호화폐 선택"></select></div><strong class=price id=price></strong><i id=change></i><div class="group push" id=intervals></div><button class=outline id=levels onclick="lines=!lines;draw()">고저점</button><button title="차트 확대 및 축소" onclick="document.body.classList.toggle('zoom')"><svg width="16" height="16" stroke="currentColor" stroke-width="1.6" fill="none"><path d="M1 6V1H6M10 1h5v5M15 10v5h-5M6 15H1v-5"/></svg></button></div>
-<div id=read></div><canvas id=chart></canvas></section>
+<div class="row days"><button aria-label="이전 날짜" onclick="moveDay(-1)">‹</button><input id=dayPick type=date min="2017-08-17" aria-label="한국 날짜"><button id=forwardDay aria-label="다음 날짜" onclick="moveDay(1)">›</button><button onclick="goDay(tradingDate(new Date()))">오늘</button><small class=hide>↔ 차트를 좌우로 끌어 날짜 이동</small><small id=stamp></small></div><div id=read></div><canvas id=chart></canvas></section>
 <div class=row><h2>세션 시간표</h2><small>한국 시간 (UTC+9)</small><button class=push onclick="visible.fill(true);render()">전체 표시</button></div><div id=season class=muted style="margin:-4px 0 14px;line-height:1.7"></div><div id=cards></div>
-<footer>영상 기준으로 한국 시간을 가정했습니다. 기본값 중 런던·뉴욕 종료와 런던 마감 구간은 추정치입니다. 영국과 미국의 서머타임을 각각 자동 반영합니다. 런던 마감은 영국 기준이며 00시 이후 마감 구간은 다음 날입니다.<br>선택한 종목의 모의 차트로 전략을 설명합니다. 실제 거래 가격이나 매매 신호가 아닙니다. <a href="index.html" download="SessionFlow.html" style="color:#64cabc">홈페이지 저장</a></footer></main>
-<dialog id=guide><h2>AMD 전략 가이드</h2><p><b>01　아시아 · 축적</b><br>노란 구간에서 횡보하는 가격의 고점과 저점을 표시합니다. 차트의 노란 점선이 이 범위입니다.</p><p><b>02　런던 · 가짜 돌파</b><br>이 예시에서는 런던 가격이 아시아 저점 아래로 내려갔다가 범위 안으로 복귀합니다. 고점 위에서 복귀하면 반대 시나리오입니다.</p><p><b>03　뉴욕 · 방향 확인</b><br>저점 이탈 후 복귀했다면 상승, 고점 돌파 후 복귀했다면 하락 가능성을 살핍니다. 영상에서는 급등락으로 첫째와 셋째 봉의 꼬리가 겹치지 않는 가격대(FVG)로 되돌아오는지 확인합니다.</p><p>런던 마감에는 추세 지속 또는 반전을 관찰합니다. 이 패턴은 매일 성립하지 않습니다.</p><button class="outline push" onclick="guide.close()">닫기</button></dialog>
+<footer>영상 기준으로 한국 시간을 가정했습니다. 기본값 중 런던·뉴욕 종료와 런던 마감 구간은 추정치입니다. 영국과 미국의 서머타임을 각각 자동 반영합니다. 런던 마감은 영국 기준이며 00시 이후 마감 구간은 다음 날입니다.<br>바이낸스 현물 5분봉 기준 · 좌우로 끌어 날짜 이동 · 상단 데이터 버튼으로 모의 차트 전환. 자정 이후 구간은 다음 날입니다. <a href="index.html" download="SessionFlow.html" style="color:#64cabc">홈페이지 저장</a></footer></main>
+<dialog id=guide><h2>AMD 전략 가이드</h2><p><b>01　아시아 · 축적</b><br>노란 구간에서 횡보하는 가격의 고점과 저점을 표시합니다. 차트의 노란 점선이 이 범위입니다.</p><p><b>02　런던 · 가짜 돌파</b><br>예를 들어 런던 가격이 아시아 저점 아래로 내려갔다가 범위 안으로 복귀하는 경우를 살펴봅니다. 고점 위에서 복귀하면 반대 시나리오입니다.</p><p><b>03　뉴욕 · 방향 확인</b><br>저점 이탈 후 복귀했다면 상승, 고점 돌파 후 복귀했다면 하락 가능성을 살핍니다. 영상에서는 급등락으로 첫째와 셋째 봉의 꼬리가 겹치지 않는 가격대(FVG)로 되돌아오는지 확인합니다.</p><p>런던 마감에는 추세 지속 또는 반전을 관찰합니다. 이 패턴은 매일 성립하지 않습니다.</p><button class="outline push" onclick="guide.close()">닫기</button></dialog>
 <dialog id=settings><h2>세션 설정</h2><small>서머타임 기간의 한국 시간으로 입력하세요. 표준시에는 런던·런던 마감과 뉴욕이 각 지역 일정에 따라 한 시간씩 늦춰집니다. 아시아 시간은 고정됩니다.</small><form id=form><div id=fields></div><div class=row><button type=button onclick="fill(defaults)">초기화</button><button type=button class=push onclick="settings.close()">취소</button><button class=active>적용</button></div></form></dialog>
 <script>
 const names=['아시아','런던','뉴욕','런던 마감'],colors=['#f4bb48','#619fff','#ff7588','#b08bff'],desc=['축적 · 박스권 형성','조작 · 가짜 돌파','분배 · 추세 형성','마감 · 추세 확인'],defaults=[[600,780],[900,1080],[1200,1380],[1380,1500]],visible=names.map(()=>true)
@@ -26,7 +34,7 @@ try{baseTimes=JSON.parse(localStorage.sfTimes)||defaults}catch{}
 // The chart represents one Seoul trading date, including its overnight close.
 const seoulClock=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Seoul',timeStyle:'medium'})
 const tradingDate=now=>new Date(now.getTime()+9*3600000).toISOString().slice(0,10)
-let shownDay
+let shownDay,followToday=true,demo=false,request,lastSync
 function updateSchedule(day=tradingDate(new Date())){
  shownDay=day
  // At 09 UTC both regions have completed any clock change for this date.
@@ -40,11 +48,12 @@ function updateSchedule(day=tradingDate(new Date())){
 function tick(){
  const now=new Date(),day=tradingDate(now)
  clock.textContent='◷  '+seoulClock.format(now)+'  KST'
- if(day!==shownDay){updateSchedule(day);render()}
+ dayPick.max=day;forwardDay.disabled=shownDay>=day
+ if(followToday&&day!==shownDay)goDay(day)
 }
 updateSchedule()
 setInterval(tick,1000)
-document.addEventListener('visibilitychange',tick)
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){tick();refresh()}})
 const coins={
  BTC:['비트코인','₿','#f99a17',94500,2],
  ETH:['이더리움','♦','#627eea',3400,2],
@@ -55,11 +64,11 @@ const coins={
 let decimals, data, grid
 for(const [symbol,[name]] of Object.entries(coins)) market.add(new Option(symbol+'/USDT · '+name,symbol))
 try{if(Object.hasOwn(coins,localStorage.sfCoin))market.value=localStorage.sfCoin}catch{}
-market.onchange=()=>{try{localStorage.sfCoin=market.value}catch{} switchCoin();render()}
+market.onchange=()=>{try{localStorage.sfCoin=market.value}catch{} loadDay()}
 const pad=n=>String(n).padStart(2,'0'),hm=m=>pad(Math.floor(m/60)%24)+':'+pad(m%60),fmt=n=>n.toLocaleString('en-US',{minimumFractionDigits:decimals,maximumFractionDigits:decimals})
 function fill(s){fields.innerHTML=s.map(([a,b],i)=>'<label><span style="color:'+colors[i]+'">'+names[i]+'</span><input required class=push type=time value="'+hm(a)+'"> ~ <input required type=time value="'+hm(b)+'"></label>').join('')}
 function edit(){fill(baseTimes);settings.showModal()}
-form.onsubmit=e=>{e.preventDefault();let v=[...fields.querySelectorAll('input')].map(x=>x.valueAsNumber/60000);baseTimes=names.map((_,i)=>{let a=v[i*2],b=v[i*2+1];return [a,b<=a?b+1440:b]});try{localStorage.sfTimes=JSON.stringify(baseTimes)}catch{}settings.close();updateSchedule();render()}
+form.onsubmit=e=>{e.preventDefault();let v=[...fields.querySelectorAll('input')].map(x=>x.valueAsNumber/60000);baseTimes=names.map((_,i)=>{let a=v[i*2],b=v[i*2+1];return [a,b<=a?b+1440:b]});try{localStorage.sfTimes=JSON.stringify(baseTimes)}catch{}settings.close();updateSchedule(shownDay);render()}
 const art=['M0 90h21V70h8v20h11L65 28l24 62h14V60h12v30h15M65 28V2m-8 39h16l-3 8H60zM49 63h32l-2 6H51zM52 90l13-29 12 29M47 76h36','M0 90h15V69l7-12 7 12v21h9V58l6 9 6-9 6 9 6-9v32h7V38h23v52h10V69h18V90M67 38l6-9 7-21 7 21 7 9M80 8V0M69 62h23M76 90V68m9 22V68M80 44a7 7 0 1 0 .1 14a7 7 0 1 0 -.1-14M80 46v5l4 2','M0 90h12V66h17V42h12v48h9V31h6V20h5V9h4v11h5v11h6v59h8V54h8V36h15v54h9V64h15M63 9V0M57 39v46m6-46v46m6-46v46m29-43v38','M0 90h130M12 90V40l6-11 6 11v50m0-46h14l6-13 6 13v46M83 90V44l6-13 6 13h13l6-15 6 11v50M50 44h33M0 71q14 0 18-31M50 44q16 43 33 0M114 40q5 30 16 31M0 76h130M25 90V55h12v35m59 0V55h11v35']
 function render(){
 intervals.innerHTML=[5,15,30,60].map(n=>'<button class="'+(step===n?'active':'')+'" onclick="step='+n+';render()">'+(n===60?'1시간':n+'분')+'</button>').join('')
@@ -74,6 +83,7 @@ coinIcon.textContent=icon
 coinIcon.style.background=color
 decimals=digits
 hover=-1
+data=[];if(!demo)return
 const idx=market.selectedIndex,scale=base/94500*(1+idx*.18)
 grid=[400,16,1,.006,.04][idx]
 let seed=47+idx*137,rand=()=>((seed=seed*16807%2147483647)/2147483647)
@@ -84,19 +94,75 @@ let t=(j*5-480)/30,k=Math.floor(t),p=path[k]??Math.sin(t)*170,q=path[k+1]??Math.
 last=base+scale*(p+(q-p)*(t-k)+(rand()-.5)*162)
 return {o,h:Math.max(last,o)+rand()*75*scale,l:Math.min(last,o)-rand()*75*scale,z:last,v:rand()*55+Math.abs(last-o)/scale*.28}})
 }
-switchCoin()
+function moveDay(delta){
+ goDay(new Date(Date.parse(shownDay)+86400000*delta).toISOString().slice(0,10))
+}
+function goDay(day){
+ const today=tradingDate(new Date())
+ if(!day||day<dayPick.min||day>today){dayPick.value=shownDay;return}
+ followToday=day===today
+ updateSchedule(day)
+ loadDay()
+}
+dayPick.onchange=()=>goDay(dayPick.value)
+source.onclick=()=>{demo=!demo;loadDay()}
+function loadDay(){
+ request?.abort()
+ dayPick.value=shownDay
+ forwardDay.disabled=followToday
+ source.textContent=demo?'모의 차트 ⇄':'바이낸스 ⇄'
+ switchCoin()
+ lastSync=''
+ stamp.textContent=demo?'모의 데이터 · 날짜는 세션 시간에만 적용':'시세 조회 중…'
+ render()
+ refresh()
+}
+async function refresh(){
+ if(demo){draw();return}
+ const job=new AbortController()
+ request?.abort()
+ request=job
+ const timer=setTimeout(()=>job.abort(),8500)
+ const start=Date.parse(shownDay+'T00:00:00+09:00')
+ const query=new URLSearchParams({symbol:market.value+'USDT',interval:'5m',startTime:start,endTime:start+172800000-1,limit:576})
+ try{
+  const response=await fetch('https://data-api.binance.vision/api/v3/klines?'+query,{signal:job.signal,cache:'no-store'})
+  if(!response.ok)throw Error()
+  const rows=await response.json()
+  if(request!==job||demo)return
+  const next=[]
+  for(const [time,o,h,l,z,v] of rows){
+   const i=(time-start)/300000
+   if(Number.isInteger(i)&&i>=0&&i<576)next[i]={o:+o,h:+h,l:+l,z:+z,v:+v}
+  }
+  data=next
+  lastSync=seoulClock.format(new Date())
+  stamp.textContent='↻ 10초 자동 갱신 · '+lastSync+' KST'
+  draw()
+ }catch{
+  if(request===job&&!demo){stamp.textContent=(lastSync?'마지막 갱신 '+lastSync:'시세 연결 실패')+' · 10초마다 재시도';draw()}
+ }finally{clearTimeout(timer)}
+}
 let left,right,w
 function draw(){
 levels.style.color=lines?up:''
 let W=chart.clientWidth,H=chart.clientHeight,d=devicePixelRatio,small=W<670
 chart.width=W*d;chart.height=H*d;c.scale(d,d)
-left=Math.floor(Math.min(480,...sessions.map(s=>s[0]))/60)*60;right=Math.ceil(Math.max(1560,...sessions.map(s=>s[1]))/60)*60
+left=Math.floor(Math.min(demo?480:0,...sessions.map(s=>s[0]))/60)*60;right=Math.ceil(Math.max(1560,...sessions.map(s=>s[1]))/60)*60
 bars=[]
-for(let j=left;j<right;j+=step){let a=data.slice(j/5,(j+step)/5);bars.push({t:j,o:a[0].o,z:a.at(-1).z,h:Math.max(...a.map(b=>b.h)),l:Math.min(...a.map(b=>b.l)),v:a.reduce((s,b)=>s+b.v,0)})}
+for(let j=left;j<right;j+=step){let a=data.slice(j/5,(j+step)/5).filter(Boolean);if(!a.length)continue;bars.push({t:j,o:a[0].o,z:a.at(-1).z,h:Math.max(...a.map(b=>b.h)),l:Math.min(...a.map(b=>b.l)),v:a.reduce((s,b)=>s+b.v,0)})}
+if(!bars.length){
+ price.textContent='—';change.textContent='';read.textContent=''
+ c.fillStyle='#99abc1';c.textAlign='center';c.font='14px sans-serif'
+ c.fillText(lastSync?'해당 날짜에 거래 데이터가 없습니다':stamp.textContent,W/2,H/2)
+ return
+}
 let end=bars.at(-1),pct=(end.z/bars[0].o-1)*100
 price.textContent=fmt(end.z);change.textContent=(pct>=0?'+':'')+pct.toFixed(2)+'%';change.style.color=pct>=0?up:down
-let L=small?6:22,R=W-(small?64:86),B=H-34,x=t=>L+(t-left)/(right-left)*(R-L),hi=Math.max(...bars.map(b=>b.h)),lo=Math.min(...bars.map(b=>b.l)),y=p=>58+(hi-p)/(hi-lo)*(B*.78-58)
-w=(R-L)/bars.length
+let L=small?6:22,R=W-(small?64:86),B=H-34,x=t=>L+(t-left)/(right-left)*(R-L),hi=Math.max(...bars.map(b=>b.h))+10**(-decimals),lo=Math.min(...bars.map(b=>b.l)),y=p=>58+(hi-p)/(hi-lo)*(B*.78-58)
+w=(R-L)*step/(right-left)
+const unit=10**Math.floor(Math.log10((hi-lo)/5))
+grid=unit*Math.ceil((hi-lo)/5/unit)
 function rect(a,b,u,v,col){c.fillStyle=col;c.fillRect(a,b,u,v)}
 function line(a,b,u,v,col,dash=[]){c.strokeStyle=col;c.setLineDash(dash);c.beginPath();c.moveTo(a,b);c.lineTo(u,v);c.stroke()}
 function txt(s,a,b,col='#8595ad',size=11,align='center'){c.font=size+'px Arial,sans-serif';c.fillStyle=col;c.textAlign=align;c.fillText(s,a,b)}
@@ -110,9 +176,9 @@ rect(A,9,D-A,B-9,col+'13');for(let X of [A,D])line(X,9,X,B,col+'77',[4,4])
 let label=names[i],width=label.length*(small?10:13)+12,mid=Math.min(R-width/2,Math.max(L+width/2,(D+A)/2)),top=mid-width/2<occupied?32:10
 occupied=mid+width/2
 rect(mid-width/2,top,width,21,col+'21');txt(label,mid,top+15,col,small?10:13)
-if(lines){let arr=data.slice(Math.ceil(a/5),Math.ceil(b/5));if(arr.length)for(let val of [Math.max(...arr.map(f=>f.h)),Math.min(...arr.map(f=>f.l))])line(A,y(val),i?D:R,y(val),col+'ad',[5,4])}
+if(lines){let arr=data.slice(Math.ceil(a/5),Math.ceil(b/5)).filter(Boolean);if(arr.length)for(let val of [Math.max(...arr.map(f=>f.h)),Math.min(...arr.map(f=>f.l))])line(A,y(val),i?D:R,y(val),col+'ad',[5,4])}
 })
-let vmax=Math.max(...bars.map(b=>b.v))
+let vmax=Math.max(1e-10,...bars.map(b=>b.v))
 bars.forEach(b=>{
 let X=x(b.t)+w/2,col=b.z>b.o?up:down,u=w*.69
 line(X,y(b.h),X,y(b.l),col);rect(X-u/2,y(Math.max(b.z,b.o)),u,Math.max(1,Math.abs(y(b.z)-y(b.o))),col)
@@ -124,8 +190,31 @@ let b=bars[hover]||end
 if(b!==end||hover===bars.length-1){let X=x(b.t)+w/2;line(X,8,X,B,'#b3bbc8',[4,4]);rect(X-20,B,40,23,'#364761');txt(hm(b.t),X,B+16,'white')}
 read.innerHTML=hm(b.t)+'　'+['시','고','저','종'].map((s,i)=>s+' <span style="color:'+(b.z>b.o?up:down)+'">'+fmt([b.o,b.h,b.l,b.z][i])+'</span>').join('　')
 }
-chart.onpointermove=e=>{hover=Math.floor((e.offsetX-(chart.clientWidth<670?6:22))/w);draw()}
+let drag
+chart.onpointerdown=e=>{
+ if(!e.isPrimary||e.button!==0)return
+ chart.setPointerCapture(e.pointerId)
+ drag={id:e.pointerId,x:e.clientX,y:e.clientY}
+}
+chart.onpointermove=e=>{
+ if(!e.isPrimary)return
+ const dx=drag?e.clientX-drag.x:0
+ if(Math.abs(dx)>15){
+  chart.style.transform='translateX('+Math.max(-40,Math.min(40,dx*.3))+'px)'
+  return
+ }
+ const t=left+step*Math.floor((e.offsetX-(chart.clientWidth<670?6:22))/w)
+ hover=bars.findIndex(b=>b.t===t)
+ draw()
+}
+function endDrag(e){
+ if(drag?.id!==e.pointerId)return
+ const dx=e.clientX-drag.x,dy=e.clientY-drag.y
+ drag=null;chart.style.transform='';hover=-1;draw()
+ if(e.type==='pointerup'&&Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.25)moveDay(dx>0?-1:1)
+}
+chart.onpointerup=chart.onpointercancel=chart.onlostpointercapture=endDrag
 chart.onpointerleave=()=>{hover=-1;draw()}
 onkeydown=e=>{if(e.key==='Escape')document.body.classList.remove('zoom')}
-tick();render();new ResizeObserver(draw).observe(chart)
+loadDay();tick();setInterval(()=>{if(!document.hidden)refresh()},10000);new ResizeObserver(draw).observe(chart)
 </script></html>
