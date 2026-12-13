@@ -33,7 +33,8 @@ let baseTimes=defaults,sessions=defaults,step=15,lines=true,bars=[],hover=-1
 try{baseTimes=JSON.parse(localStorage.sfTimes)||defaults}catch{}
 // The chart represents one Seoul trading date, including its overnight close.
 const seoulClock=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Seoul',timeStyle:'medium'})
-const tradingDate=now=>new Date(now.getTime()+9*3600000).toISOString().slice(0,10)
+// 00:00 UTC is the 09:00 KST trading-day boundary.
+const tradingDate=now=>now.toISOString().slice(0,10)
 let shownDay,followToday=true,demo=false,request,lastSync
 function updateSchedule(day=tradingDate(new Date())){
  shownDay=day
@@ -42,8 +43,8 @@ function updateSchedule(day=tradingDate(new Date())){
  const hour=timeZone=>Number(new Intl.DateTimeFormat('en-GB',{timeZone,hour:'2-digit',hourCycle:'h23'}).format(ref))
  const uk=hour('Europe/London')===10, us=hour('America/New_York')===5
  const shifts=[0,uk?0:60,us?0:60,uk?0:60]
- sessions=baseTimes.map((pair,i)=>pair.map(t=>t+shifts[i]))
- season.textContent=day+' KST · 자동 적용　런던 '+(uk?'서머타임 (BST)':'표준시 (GMT)')+' · 뉴욕 '+(us?'서머타임 (EDT)':'표준시 (EST)')
+ sessions=baseTimes.map((pair,i)=>pair.map(t=>t+shifts[i]+(pair[0]+shifts[i]<540?1440:0)))
+ season.textContent=day+' KST 09시 ~ 다음 날 09시 · 자동 적용　런던 '+(uk?'서머타임 (BST)':'표준시 (GMT)')+' · 뉴욕 '+(us?'서머타임 (EDT)':'표준시 (EST)')
 }
 function tick(){
  const now=new Date(),day=tradingDate(now)
@@ -124,7 +125,7 @@ async function refresh(){
  request=job
  const timer=setTimeout(()=>job.abort(),8500)
  const start=Date.parse(shownDay+'T00:00:00+09:00')
- const query=new URLSearchParams({symbol:market.value+'USDT',interval:'5m',startTime:start,endTime:start+172800000-1,limit:576})
+ const query=new URLSearchParams({symbol:market.value+'USDT',interval:'5m',startTime:start+9*3600000,endTime:start+33*3600000-1,limit:288})
  try{
   const response=await fetch('https://data-api.binance.vision/api/v3/klines?'+query,{signal:job.signal,cache:'no-store'})
   if(!response.ok)throw Error()
@@ -133,7 +134,7 @@ async function refresh(){
   const next=[]
   for(const [time,o,h,l,z,v] of rows){
    const i=(time-start)/300000
-   if(Number.isInteger(i)&&i>=0&&i<576)next[i]={o:+o,h:+h,l:+l,z:+z,v:+v}
+   if(Number.isInteger(i)&&i>=108&&i<396)next[i]={o:+o,h:+h,l:+l,z:+z,v:+v}
   }
   data=next
   lastSync=seoulClock.format(new Date())
@@ -148,17 +149,20 @@ function draw(){
 levels.style.color=lines?up:''
 let W=chart.clientWidth,H=chart.clientHeight,d=devicePixelRatio,small=W<670
 chart.width=W*d;chart.height=H*d;c.scale(d,d)
-left=Math.floor(Math.min(demo?480:0,...sessions.map(s=>s[0]))/60)*60;right=Math.ceil(Math.max(1560,...sessions.map(s=>s[1]))/60)*60
+left=540;right=1980
 bars=[]
 for(let j=left;j<right;j+=step){let a=data.slice(j/5,(j+step)/5).filter(Boolean);if(!a.length)continue;bars.push({t:j,o:a[0].o,z:a.at(-1).z,h:Math.max(...a.map(b=>b.h)),l:Math.min(...a.map(b=>b.l)),v:a.reduce((s,b)=>s+b.v,0)})}
 if(!bars.length){
- price.textContent='—';change.textContent='';read.textContent=''
+ price.textContent='—';change.textContent='';change.title='';read.textContent=''
  c.fillStyle='#99abc1';c.textAlign='center';c.font='14px sans-serif'
  c.fillText(lastSync?'해당 날짜에 거래 데이터가 없습니다':stamp.textContent,W/2,H/2)
  return
 }
-let end=bars.at(-1),pct=(end.z/bars[0].o-1)*100
-price.textContent=fmt(end.z);change.textContent=(pct>=0?'+':'')+pct.toFixed(2)+'%';change.style.color=pct>=0?up:down
+const end=bars.at(-1),open09=data[108]?.o
+const pct=open09>0?(end.z-open09)/open09*100:null
+change.title=open09>0?shownDay+' 09:00 KST 시가 '+fmt(open09):'09:00 시가 없음'
+
+price.textContent=fmt(end.z);change.textContent=pct===null?'—':(pct>0?'+':'')+pct.toFixed(2)+'%';change.style.color=pct===null?'#92a1b7':pct>=0?up:down
 let L=small?6:22,R=W-(small?64:86),B=H-34,x=t=>L+(t-left)/(right-left)*(R-L),hi=Math.max(...bars.map(b=>b.h))+10**(-decimals),lo=Math.min(...bars.map(b=>b.l)),y=p=>58+(hi-p)/(hi-lo)*(B*.78-58)
 w=(R-L)*step/(right-left)
 const unit=10**Math.floor(Math.log10((hi-lo)/5))
@@ -171,12 +175,12 @@ for(let n=Math.ceil(lo/grid)*grid;n<hi+grid/2;n+=grid){line(L,y(n),R,y(n),'#222d
 let occupied=-1
 sessions.map((s,i)=>[...s,i]).sort((a,b)=>a[0]-b[0]).forEach(([a,b,i])=>{
 if(!visible[i])return
-let A=x(a),D=x(b),col=colors[i]
+let A=x(a),D=x(Math.min(b,right)),col=colors[i]
 rect(A,9,D-A,B-9,col+'13');for(let X of [A,D])line(X,9,X,B,col+'77',[4,4])
 let label=names[i],width=label.length*(small?10:13)+12,mid=Math.min(R-width/2,Math.max(L+width/2,(D+A)/2)),top=mid-width/2<occupied?32:10
 occupied=mid+width/2
 rect(mid-width/2,top,width,21,col+'21');txt(label,mid,top+15,col,small?10:13)
-if(lines){let arr=data.slice(Math.ceil(a/5),Math.ceil(b/5)).filter(Boolean);if(arr.length)for(let val of [Math.max(...arr.map(f=>f.h)),Math.min(...arr.map(f=>f.l))])line(A,y(val),i?D:R,y(val),col+'ad',[5,4])}
+if(lines){let arr=data.slice(Math.ceil(a/5),Math.ceil(Math.min(b,right)/5)).filter(Boolean);if(arr.length)for(let val of [Math.max(...arr.map(f=>f.h)),Math.min(...arr.map(f=>f.l))])line(A,y(val),i?D:R,y(val),col+'ad',[5,4])}
 })
 let vmax=Math.max(1e-10,...bars.map(b=>b.v))
 bars.forEach(b=>{
@@ -188,7 +192,7 @@ let col=end.z>end.o?up:down,Y=y(end.z)
 line(L,Y,R,Y,col,[3,4]);rect(R,Y-10,W-R-2,20,col);txt(fmt(end.z),(W+R)/2,Y+4,'#08101b',small?10:12)
 let b=bars[hover]||end
 if(b!==end||hover===bars.length-1){let X=x(b.t)+w/2;line(X,8,X,B,'#b3bbc8',[4,4]);rect(X-20,B,40,23,'#364761');txt(hm(b.t),X,B+16,'white')}
-read.innerHTML=hm(b.t)+'　'+['시','고','저','종'].map((s,i)=>s+' <span style="color:'+(b.z>b.o?up:down)+'">'+fmt([b.o,b.h,b.l,b.z][i])+'</span>').join('　')
+read.innerHTML='<span style="word-spacing:normal">등락률 기준 · 09:00 KST 시가 '+(open09>0?fmt(open09):'—')+'</span><br>'+hm(b.t)+'　'+['시','고','저','종'].map((s,i)=>s+' <span style="color:'+(b.z>b.o?up:down)+'">'+fmt([b.o,b.h,b.l,b.z][i])+'</span>').join('　')
 }
 let drag
 chart.onpointerdown=e=>{
