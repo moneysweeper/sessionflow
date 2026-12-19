@@ -35,14 +35,22 @@ main{padding-top:14px}
 #barClose:not(:empty)::before{content:" · ";color:#92a1b7}
 #stamp{font-variant-numeric:tabular-nums;font-size:clamp(10px,3vw,12px)}
 @media(max-width:360px){#stamp{letter-spacing:-.35px}}
+#signals{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+#signals:empty{display:none}
+.orbBox{background:#101723;border:1px solid #253043;border-radius:12px;padding:12px;font-size:13px;line-height:1.8}
+.orbBox div,#fullTimes{color:#aabbd0;font-size:12px}
+#fullTimes{line-height:1.8;margin:10px 0}
+#mode{gap:3px;margin:8px 12px 0}
+#mode button{padding:7px 9px;font-size:13px}
+@media(max-width:700px){#signals{grid-template-columns:1fr}.orbBox{padding:8px 10px}article strong{font-size:14px}}
 </style>
 <header><nav><strong><svg width="32" height="30" stroke="#48e4c7" stroke-width="4" stroke-linecap="round"><path d="M4 15v9M13 7v12M22 10v5"/><path stroke-width="1.6" d="M4 10v19M13 2v22M22 5v16"/></svg> Session<i>Flow</i></strong><button class=active onclick="scrollTo(0,0)">세션 차트</button><button onclick="guide.showModal()">전략 가이드</button><time class=push id=clock></time></nav></header>
 <main aria-label="세션 차트"><section><div class="row bar"><div class="row pair"><span class=btc id=coinIcon></span><strong id=pairName></strong><span>▾</span><small class=hide id=coinName></small><select id=market aria-label="암호화폐 선택"></select></div><strong class=price id=price></strong><i id=change></i><button id=sessionEdit aria-label="세션 설정" title="세션 설정" onclick="edit()"><svg width="20" height="20" viewBox="0 0 17 17" stroke="currentColor" fill="#141d2c" stroke-width="1.6"><path d="M1 5h15M1 12h15"/><circle cx="6" cy="5" r="2.3"/><circle cx="11" cy="12" r="2.3"/></svg></button><div class="group push" id=intervals></div><button title="차트 확대 및 축소" onclick="document.body.classList.toggle('zoom')"><svg width="16" height="16" stroke="currentColor" stroke-width="1.6" fill="none"><path d="M1 6V1H6M10 1h5v5M15 10v5h-5M6 15H1v-5"/></svg></button></div>
-<div class="row days"><button aria-label="이전 날짜" onclick="moveDay(-1)">‹</button><input id=dayPick type=date min="2017-08-17" aria-label="한국 날짜"><button id=forwardDay aria-label="다음 날짜" onclick="moveDay(1)">›</button><button onclick="goDay(tradingDate(new Date()))">오늘</button><small class=hide>↔ 차트를 좌우로 끌어 날짜 이동</small><small id=stamp><span id=syncText></span><span id=barClose></span></small></div><div id=read></div><canvas id=chart></canvas></section>
-<div class=row><h2>세션 시간표</h2><small>한국 시간 (UTC+9)</small><button class=push onclick="visible.fill(true);render()">전체 표시</button></div><div id=season class=muted style="margin:-4px 0 14px;line-height:1.7"></div><div id=cards></div>
-<footer>영상 기준으로 한국 시간을 가정했습니다. 기본값 중 런던·뉴욕 종료와 런던 마감 구간은 추정치입니다. 영국과 미국의 서머타임을 각각 자동 반영합니다. 런던 마감은 영국 기준이며 00시 이후 마감 구간은 다음 날입니다.<br>바이낸스 현물 · 일봉과 주봉에서는 장중 세션 표시가 생략됩니다 · 좌우로 끌어 날짜 이동 · 세션 설정에서 모의 차트 전환. 자정 이후 구간은 다음 날입니다. <a href="index.html" download="SessionFlow.html" style="color:#64cabc">홈페이지 저장</a></footer></main>
-<dialog id=guide><h2>AMD 전략 가이드</h2><p><b>01　아시아 · 축적</b><br>노란 구간에서 횡보하는 가격의 고점과 저점을 표시합니다. 차트의 노란 점선이 이 범위입니다.</p><p><b>02　런던 · 가짜 돌파</b><br>예를 들어 런던 가격이 아시아 저점 아래로 내려갔다가 범위 안으로 복귀하는 경우를 살펴봅니다. 고점 위에서 복귀하면 반대 시나리오입니다.</p><p><b>03　뉴욕 · 방향 확인</b><br>저점 이탈 후 복귀했다면 상승, 고점 돌파 후 복귀했다면 하락 가능성을 살핍니다. 영상에서는 급등락으로 첫째와 셋째 봉의 꼬리가 겹치지 않는 가격대(FVG)로 되돌아오는지 확인합니다.</p><p>런던 마감에는 추세 지속 또는 반전을 관찰합니다. 이 패턴은 매일 성립하지 않습니다.</p><button class="outline push" onclick="guide.close()">닫기</button></dialog>
-<dialog id=settings><div class=row style="margin-bottom:12px"><h2>세션 설정</h2><button id=source class=tag title="실제 시세와 모의 차트 전환">바이낸스 ▾</button></div><small>서머타임 기간의 한국 시간으로 입력하세요. 표준시에는 런던·런던 마감과 뉴욕이 각 지역 일정에 따라 한 시간씩 늦춰집니다. 아시아 시간은 고정됩니다.</small><form id=form><div id=fields></div><div class=row><button type=button onclick="fill(defaults)">초기화</button><button type=button class=push onclick="settings.close()">취소</button><button class=active>적용</button></div></form></dialog>
+<div class="row days"><button aria-label="이전 날짜" onclick="moveDay(-1)">‹</button><input id=dayPick type=date min="2017-08-17" aria-label="한국 날짜"><button id=forwardDay aria-label="다음 날짜" onclick="moveDay(1)">›</button><button onclick="goDay(tradingDate(new Date()))">오늘</button><small class=hide>↔ 차트를 좌우로 끌어 날짜 이동</small><small id=stamp><span id=syncText></span><span id=barClose></span></small></div><div id=mode class=row><button id=orbMode onclick="setStrategy(true)">킬존 · ORB</button><button id=amdMode onclick="setStrategy(false)">기존 AMD</button><button class=push onclick="guide.showModal()">판정 기준</button></div><div id=read></div><canvas id=chart></canvas></section><div id=signals></div>
+<div class=row><h2 id=scheduleTitle>세션 시간표</h2><small>한국 시간 (UTC+9)</small><button class=push onclick="visible.fill(true);render()">전체 표시</button></div><div id=season class=muted style="margin:-4px 0 14px;line-height:1.7"></div><div id=fullTimes></div><div id=cards></div>
+<footer>킬존과 전체 세션은 새 영상의 겨울철 한국 시간 예시를 따릅니다. 주말에도 시간대를 표시하며 실제 증시 휴장일을 반영하지 않습니다. 기존 AMD 모드는 첫 영상 기준입니다. AMD 기본값 중 런던·뉴욕 종료와 런던 마감 구간은 추정치입니다. 영국과 미국의 서머타임을 각각 자동 반영합니다. 런던 마감은 영국 기준이며 00시 이후 마감 구간은 다음 날입니다.<br>바이낸스 현물 · 일봉과 주봉에서는 장중 세션 표시가 생략됩니다 · 좌우로 끌어 날짜 이동 · 세션 설정에서 모의 차트 전환. 자정 이후 구간은 다음 날입니다. <a href="index.html" download="SessionFlow.html" style="color:#64cabc">홈페이지 저장</a></footer></main>
+<dialog id=guide><h2>킬존 · ORB 판정 기준</h2><p>표준시 기준 런던 17:00, 뉴욕 23:30부터 첫 5분봉 3개의 고가와 저가로 개장 범위를 잡습니다. 점선은 중간값입니다. 서머타임에는 해당 도시만 한 시간 앞당깁니다.</p><p>◆ 첫 범위 밖 종가가 돌파입니다. 꼬리만 넘으면 제외합니다. ● 이후 봉이 상단·중간·하단을 건드리고 돌파 방향 바깥에서 마감하면 재시험으로 셉니다. 반대편 밖에서 마감하면 무효입니다. 영상 속 하락 예시를 상승에도 대칭 적용했습니다.</p><p>★ 재시험부터 돌파 방향 봉의 거래량이 직전 20개 5분봉 평균의 3배 이상인 첫 시점입니다. 표시는 5분봉 마감 시각이며 해당 개장 킬존까지만 추적합니다. 뉴욕 오후는 별도 관찰 구간입니다. 5분봉으로 보면 가장 정확합니다.</p><p>영상의 15분 범위와 거래량 비교 기간은 차트 예시를 바탕으로 정한 값입니다. 표시는 매매 신호나 수익을 보장하지 않습니다.</p><h2>AMD 전략 가이드</h2><p><b>01　아시아 · 축적</b><br>노란 구간에서 횡보하는 가격의 고점과 저점을 표시합니다. 차트의 노란 점선이 이 범위입니다.</p><p><b>02　런던 · 가짜 돌파</b><br>예를 들어 런던 가격이 아시아 저점 아래로 내려갔다가 범위 안으로 복귀하는 경우를 살펴봅니다. 고점 위에서 복귀하면 반대 시나리오입니다.</p><p><b>03　뉴욕 · 방향 확인</b><br>저점 이탈 후 복귀했다면 상승, 고점 돌파 후 복귀했다면 하락 가능성을 살핍니다. 영상에서는 급등락으로 첫째와 셋째 봉의 꼬리가 겹치지 않는 가격대(FVG)로 되돌아오는지 확인합니다.</p><p>런던 마감에는 추세 지속 또는 반전을 관찰합니다. 이 패턴은 매일 성립하지 않습니다.</p><button class="outline push" onclick="guide.close()">닫기</button></dialog>
+<dialog id=settings><div class=row style="margin-bottom:12px"><h2>세션 설정</h2><button id=source class=tag title="실제 시세와 모의 차트 전환">바이낸스 ▾</button></div><small>아래 설정은 기존 AMD 모드에만 적용됩니다. 서머타임 기간의 한국 시간으로 입력하세요. 표준시에는 런던·런던 마감과 뉴욕이 각 지역 일정에 따라 한 시간씩 늦춰집니다. 아시아 시간은 고정됩니다.</small><form id=form><div id=fields></div><div class=row><button type=button onclick="fill(defaults)">초기화</button><button type=button class=push onclick="settings.close()">취소</button><button class=active>적용</button></div></form></dialog>
 <script>
 const names=['아시아','런던','뉴욕','런던 마감'],colors=['#f4bb48','#619fff','#ff7588','#b08bff'],desc=['축적 · 박스권 형성','조작 · 가짜 돌파','분배 · 추세 형성','마감 · 추세 확인'],defaults=[[600,780],[900,1080],[1200,1380],[1380,1500]],visible=names.map(()=>true)
 let baseTimes=defaults,sessions=defaults,step=15,bars=[],hover=-1
@@ -52,6 +60,74 @@ const seoulClock=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Seoul',timeStyl
 // 00:00 UTC is the 09:00 KST trading-day boundary.
 const tradingDate=now=>now.toISOString().slice(0,10)
 let shownDay,followToday=true,demo=false,request,lastSync
+let snapshotTime=0,video=true, opens=[], full=[]
+try{video=localStorage.sfStrategy!=='amd'}catch{}
+const zoneNames=['아시아','런던','뉴욕 오전','뉴욕 오후']
+function setStrategy(flag){
+ video=flag
+ try{localStorage.sfStrategy=flag?'orb':'amd'}catch{}
+ visible.fill(true)
+ updateSchedule(shownDay)
+ render()
+}
+function orb(start,stop,source,cutoff){
+ const r={start,stop,status:'개장 대기',hits:0,events:[]}
+ if(cutoff<start+15){
+  if(cutoff>=start)r.status='범위 형성 중'
+  return r
+ }
+ const first=start/5
+ const box=[source[first],source[first+1],source[first+2]]
+ if(box.some(b=>!b)){r.status='개장 데이터 부족';return r}
+ r.high=Math.max(...box.map(b=>b.h))
+ r.low=Math.min(...box.map(b=>b.l))
+ r.mid=(r.high+r.low)/2
+ r.status='돌파 대기'
+ for(let t=start+15;t+5<=Math.min(cutoff,stop);t+=5){
+  const b=source[t/5]
+  if(!b){r.status='데이터 누락';return r}
+  const above=b.z>r.high,below=b.z<r.low
+  if(!r.dir){
+   if(!(above||below))continue
+   r.dir=above?1:-1
+   r.breakAt=t+5
+   r.events.push([t,b.z,'◆'])
+   r.status='재시험 대기'
+   continue
+  }
+  const up=r.dir===1
+  if(up?below:above){r.status='반대편 이탈 · 무효';r.invalid=t+5;break}
+  const outside=up?above:below
+  const levels=up?[r.low,r.mid,r.high]:[r.high,r.mid,r.low]
+  const touch=levels.find(v=>b.l<=v&&b.h>=v)
+  if(outside&&touch!==undefined){
+   r.hits++
+   r.retest=t+5
+   r.level=touch===r.mid?'0.5':touch===r.high?'상단':'하단'
+   r.events.push([t,touch,'●'])
+   r.status=r.level+' 재시험 '+r.hits+'회'
+  }else if(!outside)r.status='범위 복귀 · 대기'
+  else if(r.status==='범위 복귀 · 대기')r.status='재시험 대기'
+  const prev=source.slice(t/5-20,t/5).filter(Boolean)
+  if(prev.length===20&&r.retest&&outside&&!r.volume){
+   const avg=prev.reduce((v,a)=>v+a.v,0)/20
+   if(avg>0&&b.v>=3*avg&&(b.z-b.o)*r.dir>0){
+    r.volume=(b.v/avg).toFixed(1)
+    r.volumeAt=t+5
+    r.events.push([t,b.z,'★'])
+   }
+  }
+ }
+ if(cutoff>=stop&&!r.invalid)r.status=r.status==='돌파 대기'?'돌파 없음':r.status==='재시험 대기'?'재시험 미확인':r.status
+ return r
+}
+function summary(r,i,cutoff){
+ const label=i?'뉴욕':'런던'
+ const detail=r.high===undefined?'':`<div>상단 ${fmt(r.high)} · 0.5 ${fmt(r.mid)} · 하단 ${fmt(r.low)}</div>`
+ const events=[r.dir&&('◆ '+hm(r.breakAt)+(r.dir>0?' 상향':' 하향')+' 돌파'),r.retest&&('● 마지막 '+hm(r.retest)+' 재시험'),r.volume&&('★ '+hm(r.volumeAt)+' 거래량 '+r.volume+'배'),r.invalid&&hm(r.invalid)+' 무효'].filter(Boolean)
+ return `<div class="orbBox"><b style="color:${colors[i+1]}">${label} ${hm(r.start)} ORB</b>　${cutoff>=r.stop?'종료 · ':''}${r.status}${detail}<div>${events.join(' · ')}</div></div>`
+}
+
 function updateSchedule(day=tradingDate(new Date())){
  shownDay=day
  // At 09 UTC both regions have completed any clock change for this date.
@@ -60,11 +136,16 @@ function updateSchedule(day=tradingDate(new Date())){
  const uk=hour('Europe/London')===10, us=hour('America/New_York')===5
  const shifts=[0,uk?0:60,us?0:60,uk?0:60]
  sessions=baseTimes.map((pair,i)=>pair.map(t=>t+shifts[i]+(pair[0]+shifts[i]<540?1440:0)))
+ const l=uk?60:0,n=us?60:0
+ opens=[1020-l,1410-n]
+ full=[[540,960],[1020-l,1500-l],[1410-n,1860-n]]
+ if(video)sessions=[[480,780],[960-l,1140-l],[1350-n,1500-n],[1650-n,1800-n]]
  season.textContent=day+' KST 09시 ~ 다음 날 09시 · 자동 적용　런던 '+(uk?'서머타임 (BST)':'표준시 (GMT)')+' · 뉴욕 '+(us?'서머타임 (EDT)':'표준시 (EST)')
 }
 // The active candle follows the exchange clock, independently of chart hover and data polling.
 function updateCountdown(now=Date.now()){
- if(!bars.length){barClose.textContent='';return}
+ if(!bars.length){
+ barClose.textContent='';return}
  if(!followToday){barClose.textContent='마감 완료';return}
  const period=step*60000
  // Binance weeks start Monday 00:00 UTC (09:00 KST).
@@ -104,8 +185,13 @@ function edit(){fill(baseTimes);settings.showModal()}
 form.onsubmit=e=>{e.preventDefault();let v=[...fields.querySelectorAll('input')].map(x=>x.valueAsNumber/60000);baseTimes=names.map((_,i)=>{let a=v[i*2],b=v[i*2+1];return [a,b<=a?b+1440:b]});try{localStorage.sfTimes=JSON.stringify(baseTimes)}catch{}settings.close();updateSchedule(shownDay);render()}
 const art=['M0 90h21V70h8v20h11L65 28l24 62h14V60h12v30h15M65 28V2m-8 39h16l-3 8H60zM49 63h32l-2 6H51zM52 90l13-29 12 29M47 76h36','M0 90h15V69l7-12 7 12v21h9V58l6 9 6-9 6 9 6-9v32h7V38h23v52h10V69h18V90M67 38l6-9 7-21 7 21 7 9M80 8V0M69 62h23M76 90V68m9 22V68M80 44a7 7 0 1 0 .1 14a7 7 0 1 0 -.1-14M80 46v5l4 2','M0 90h12V66h17V42h12v48h9V31h6V20h5V9h4v11h5v11h6v59h8V54h8V36h15v54h9V64h15M63 9V0M57 39v46m6-46v46m6-46v46m29-43v38','M0 90h130M12 90V40l6-11 6 11v50m0-46h14l6-13 6 13v46M83 90V44l6-13 6 13h13l6-15 6 11v50M50 44h33M0 71q14 0 18-31M50 44q16 43 33 0M114 40q5 30 16 31M0 76h130M25 90V55h12v35m59 0V55h11v35']
 function render(){
+ orbMode.classList.toggle('active',video)
+ amdMode.classList.toggle('active',!video)
+ scheduleTitle.textContent=video?'킬존 시간표':'AMD 시간표'
+ fullTimes.textContent=video?'전체 세션　'+full.map(([a,b],i)=>names[i]+' '+hm(a)+'–'+hm(b)).join('　')+' · 아시아 킬존은 08시 시작으로 오전 9시 거래일 경계에서 나뉩니다.':''
+
 intervals.innerHTML=[5,15,30,60,240,1440,10080].map(n=>'<button class="'+(step===n?'active':'')+'" onclick="setFrame('+n+')">'+(({60:'1시간',240:'4시간',1440:'일',10080:'주'})[n]||n+'분')+'</button>').join('')
-cards.innerHTML=sessions.map(([a,b],i)=>'<article style="--c:'+colors[i]+';opacity:'+(visible[i]?1:.55)+'"><div class=row><b>'+names[i]+'</b><button class=push title="구간 표시 전환" onclick="visible['+i+']=!visible['+i+'];render()"><svg style="position:static;width:19px;opacity:1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/>'+(visible[i]?'':'<path d="M2 2L22 22"/>')+'</svg></button></div><strong>'+(a>=1440?'익일 ':'')+hm(a)+' – '+hm(b)+'</strong><small>'+desc[i]+'</small><svg viewBox="0 0 130 90" fill="none" stroke="var(--c)" stroke-width="1.5"><path d="'+art[i]+'"/></svg></article>').join('')
+cards.innerHTML=sessions.map(([a,b],i)=>'<article style="--c:'+colors[i]+';opacity:'+(visible[i]?1:.55)+'"><div class=row><b>'+(video?zoneNames:names)[i]+'</b><button class=push title="구간 표시 전환" onclick="visible['+i+']=!visible['+i+'];render()"><svg style="position:static;width:19px;opacity:1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/>'+(visible[i]?'':'<path d="M2 2L22 22"/>')+'</svg></button></div><strong>'+(a>=1440?'익일 ':'')+hm(a)+' – '+hm(b)+'</strong><small>'+(video?['아시아 킬존','런던 개장 범위','뉴욕 개장 범위','오후 관찰 구간'][i]:desc[i])+'</small><svg viewBox="0 0 130 90" fill="none" stroke="var(--c)" stroke-width="1.5"><path d="'+art[i]+'"/></svg></article>').join('')
 draw()}
 const c=chart.getContext('2d'),up='#28d6b0',down='#ff6076'
 function switchCoin(){
@@ -168,7 +254,7 @@ function loadDay(){
 }
 async function refresh(){
  if(demo){draw();return}
- const job=new AbortController()
+ const requestedAt=Date.now(),job=new AbortController()
  request?.abort()
  request=job
  const timer=setTimeout(()=>job.abort(),8500)
@@ -186,6 +272,7 @@ async function refresh(){
    const i=daily?(time-first)/dayMs:(time-start)/300000
    if(Number.isInteger(i)&&(daily?i>=0&&i<364:i>=108&&i<396))next[i]={o:+o,h:+h,l:+l,z:+z,v:+v}
   }
+  snapshotTime=requestedAt
   data=next
   lastSync=seoulClock.format(new Date())
   syncText.textContent='↻ 10초 자동 갱신 · '+lastSync+' KST'
@@ -208,6 +295,7 @@ const axisLabel=t=>long?new Date(Date.parse(shownDay)+t*60000).toISOString().sli
 bars=[]
 for(let j=left;j<right;j+=step){let a=(long?data.slice(363+j/1440,363+(j+step)/1440):data.slice(j/5,(j+step)/5)).filter(Boolean);if(!a.length)continue;bars.push({t:j,o:a[0].o,z:a.at(-1).z,h:Math.max(...a.map(b=>b.h)),l:Math.min(...a.map(b=>b.l)),v:a.reduce((s,b)=>s+b.v,0)})}
 if(!bars.length){
+ signals.innerHTML=""
  barClose.textContent=""
  price.textContent='—';change.textContent='';change.title='';read.textContent=''
  c.fillStyle='#99abc1';c.textAlign='center';c.font='14px sans-serif'
@@ -229,21 +317,35 @@ function txt(s,a,b,col='#8595ad',size=11,align='center'){c.font=size+'px Arial,s
 for(let t=left;t<right;t+=(long?step:60)*Math.ceil((right-left)/(long?step:60)*59/(R-L))){line(x(t),10,x(t),B,'#1b2636');txt(axisLabel(t),Math.max(20,x(t)),B+20)}
 for(let n=Math.ceil(lo/grid)*grid;n<hi+grid/2;n+=grid){line(L,y(n),R,y(n),'#222d3b');txt((+n.toFixed(decimals)).toLocaleString('en-US',{maximumFractionDigits:decimals}),R+9,y(n)+4,'#90a0b7',11,'left')}
 let occupied=-1
-if(!long)sessions.map((s,i)=>[...s,i]).sort((a,b)=>a[0]-b[0]).forEach(([a,b,i])=>{
+if(!long)sessions.map(([a,b],i)=>[Math.max(a,left),b,i]).sort((a,b)=>a[0]-b[0]).forEach(([a,b,i])=>{
 if(!visible[i])return
 let A=x(a),D=x(Math.min(b,right)),col=colors[i]
 rect(A,9,D-A,B-9,col+'13');for(let X of [A,D])line(X,9,X,B,col+'77',[4,4])
-let label=names[i],width=label.length*(small?10:13)+12,mid=Math.min(R-width/2,Math.max(L+width/2,(D+A)/2)),top=mid-width/2<occupied?32:10
+let label=(video?zoneNames:names)[i],width=label.length*(small?10:13)+12,mid=Math.min(R-width/2,Math.max(L+width/2,(D+A)/2)),top=mid-width/2<occupied?32:10
 occupied=mid+width/2
 rect(mid-width/2,top,width,21,col+'21');txt(label,mid,top+15,col,small?10:13)
-{let arr=data.slice(Math.ceil(a/5),Math.ceil(Math.min(b,right)/5)).filter(Boolean);if(arr.length)for(let val of [Math.max(...arr.map(f=>f.h)),Math.min(...arr.map(f=>f.l))])line(A,y(val),i?D:R,y(val),col+'ad',[5,4])}
+if(!video||!i){let arr=data.slice(Math.ceil(a/5),Math.ceil(Math.min(b,right)/5)).filter(Boolean);if(arr.length)for(let val of [Math.max(...arr.map(f=>f.h)),Math.min(...arr.map(f=>f.l))])line(A,y(val),i?D:R,y(val),col+'ad',[5,4])}
 })
+const cutoff=demo?1980:Math.min(1980,540+(snapshotTime-Date.parse(shownDay))/60000)
+const reports=video&&!long?opens.map((t,i)=>orb(t,sessions[i+1][1],data,cutoff)):[]
+const reportHtml=reports.map((r,i)=>visible[i+1]?summary(r,i,cutoff):'').join('')
+if(signals.innerHTML!==reportHtml)signals.innerHTML=reportHtml
+if(video&&!long&&visible[0])rect(x(1920),9,R-x(1920),B-9,colors[0]+'13')
 if(long)txt(step===1440?'일봉 · 오전 9시 시작':'주봉 · 월요일 오전 9시 시작 · 선택일까지 집계',(L+R)/2,27)
 let vmax=Math.max(1e-10,...bars.map(b=>b.v))
 bars.forEach(b=>{
 let X=x(b.t)+w/2,col=b.z>b.o?up:down,u=w*.69
 line(X,y(b.h),X,y(b.l),col);rect(X-u/2,y(Math.max(b.z,b.o)),u,Math.max(1,Math.abs(y(b.z)-y(b.o))),col)
 rect(X-u/2,B,u,-b.v/vmax*H*.14,col+'60')
+})
+reports.forEach((r,i)=>{
+ if(!visible[i+1])return
+ const a=x(r.start),d=x(Math.min(r.stop,cutoff)),color=colors[i+1]
+ line(a,45,a,B,color,[2,3])
+ if(r.high===undefined)return
+ rect(a,y(r.high),x(r.start+15)-a,y(r.low)-y(r.high),color+'65')
+ for(const v of [r.high,r.mid,r.low])line(a,y(v),d,y(v),color,v===r.mid?[3,3]:[])
+ for(const [t,v,symbol] of r.events)txt(symbol,x(t+2.5),y(v)+3,symbol==='★'?'#ffd55a':'#e5f1ff',symbol==='●'?7:11)
 })
 let col=end.z>end.o?up:down,Y=y(end.z)
 line(L,Y,R,Y,col,[3,4]);rect(R,Y-10,W-R-2,20,col);txt(fmt(end.z),(W+R)/2,Y+4,'#08101b',small?10:12)
