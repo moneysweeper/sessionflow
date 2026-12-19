@@ -43,10 +43,28 @@ main{padding-top:14px}
 #mode{gap:3px;margin:8px 12px 0}
 #mode button{padding:7px 9px;font-size:13px}
 @media(max-width:700px){#signals{grid-template-columns:1fr}.orbBox{padding:8px 10px}article strong{font-size:14px}}
+
+.watch{margin:12px 0;padding:16px 18px;background:#101723;border:1px solid #253043;border-radius:14px}
+.watch h2{font-size:16px;margin:0 0 12px}
+.watch dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 24px;margin:0}
+.watch dl div{display:grid;grid-template-columns:5.5em 1fr;gap:8px;font-size:13px;line-height:1.6;word-break:keep-all}
+.watch dt{font-weight:700}
+.watch dd{margin:0;color:#c0ccde}
+@media(max-width:800px){.watch{padding:14px}.watch dl{grid-template-columns:1fr}}
 </style>
 <header><nav><strong><svg width="32" height="30" stroke="#48e4c7" stroke-width="4" stroke-linecap="round"><path d="M4 15v9M13 7v12M22 10v5"/><path stroke-width="1.6" d="M4 10v19M13 2v22M22 5v16"/></svg> Session<i>Flow</i></strong><button class=active onclick="scrollTo(0,0)">세션 차트</button><button onclick="guide.showModal()">전략 가이드</button><time class=push id=clock></time></nav></header>
 <main aria-label="세션 차트"><section><div class="row bar"><div class="row pair"><span class=btc id=coinIcon></span><strong id=pairName></strong><span>▾</span><small class=hide id=coinName></small><select id=market aria-label="암호화폐 선택"></select></div><strong class=price id=price></strong><i id=change></i><button id=sessionEdit aria-label="세션 설정" title="세션 설정" onclick="edit()"><svg width="20" height="20" viewBox="0 0 17 17" stroke="currentColor" fill="#141d2c" stroke-width="1.6"><path d="M1 5h15M1 12h15"/><circle cx="6" cy="5" r="2.3"/><circle cx="11" cy="12" r="2.3"/></svg></button><div class="group push" id=intervals></div><button title="차트 확대 및 축소" onclick="document.body.classList.toggle('zoom')"><svg width="16" height="16" stroke="currentColor" stroke-width="1.6" fill="none"><path d="M1 6V1H6M10 1h5v5M15 10v5h-5M6 15H1v-5"/></svg></button></div>
-<div class="row days"><button aria-label="이전 날짜" onclick="moveDay(-1)">‹</button><input id=dayPick type=date min="2017-08-17" aria-label="한국 날짜"><button id=forwardDay aria-label="다음 날짜" onclick="moveDay(1)">›</button><button onclick="goDay(tradingDate(new Date()))">오늘</button><small class=hide>↔ 차트를 좌우로 끌어 날짜 이동</small><small id=stamp><span id=syncText></span><span id=barClose></span></small></div><div id=mode class=row><b style="color:#51e5ce">킬존 · ORB</b><button class=push onclick="guide.showModal()">판정 기준</button></div><div id=read></div><canvas id=chart></canvas></section><div id=signals></div>
+<div class="row days"><button aria-label="이전 날짜" onclick="moveDay(-1)">‹</button><input id=dayPick type=date min="2017-08-17" aria-label="한국 날짜"><button id=forwardDay aria-label="다음 날짜" onclick="moveDay(1)">›</button><button onclick="goDay(tradingDate(new Date()))">오늘</button><small class=hide>↔ 차트를 좌우로 끌어 날짜 이동</small><small id=stamp><span id=syncText></span><span id=barClose></span></small></div><div id=mode class=row><b style="color:#51e5ce">킬존 · ORB</b><button class=push onclick="guide.showModal()">판정 기준</button></div><div id=read></div><canvas id=chart></canvas></section>
+<aside class="watch" aria-labelledby="watchTitle">
+<h2 id="watchTitle">킬존별 매매 관찰 포인트</h2>
+<dl>
+<div><dt style="color:#f4bb48">아시아</dt><dd>가격이 박스권을 형성하는지 살피고, 유동성이 쌓일 수 있는 고점과 저점을 확인하세요.</dd></div>
+<div><dt style="color:#619fff">런던</dt><dd>아시아 고점이나 저점을 돌파한 뒤 종가가 박스 안으로 돌아오는지 확인하세요.</dd></div>
+<div><dt style="color:#ff7588">뉴욕 오전</dt><dd>개장 15분 범위(ORB)를 돌파한 뒤 경계선을 다시 시험할 때 추세가 이어지는지 살펴보세요.</dd></div>
+<div><dt style="color:#b08bff">뉴욕 오후</dt><dd>오전 추세가 이어지는지, 오전 고점이나 저점 부근에서 방향이 바뀌는지 확인하세요.</dd></div>
+</dl>
+</aside>
+<div id=signals></div>
 <div class=row><h2 >킬존 시간표</h2><small>한국 시간 (UTC+9)</small><button class=push onclick="visible.fill(true);render()">전체 표시</button></div><div id=season class=muted style="margin:-4px 0 14px;line-height:1.7"></div><div id=fullTimes></div><div id=cards></div>
 <footer>킬존과 전체 세션은 새 영상의 겨울철 한국 시간 예시를 따릅니다. 주말에도 시간대를 표시하며 실제 증시 휴장일을 반영하지 않습니다. 영국과 미국의 서머타임을 각각 자동 반영합니다. 00시 이후 마감 구간은 다음 날입니다.<br>바이낸스 현물 · 일봉과 주봉에서는 장중 세션 표시가 생략됩니다 · 좌우로 끌어 날짜 이동 · 세션 설정에서 모의 차트 전환. 자정 이후 구간은 다음 날입니다. <a href="index.html" download="SessionFlow.html" style="color:#64cabc">홈페이지 저장</a></footer></main>
 <dialog id=guide><h2>킬존 · ORB 판정 기준</h2><p>표준시 기준 런던 17:00, 뉴욕 23:30부터 첫 5분봉 3개의 고가와 저가로 개장 범위를 잡습니다. 점선은 중간값입니다. 서머타임에는 해당 도시만 한 시간 앞당깁니다.</p><p>◆ 첫 범위 밖 종가가 돌파입니다. 꼬리만 넘으면 제외합니다. ● 이후 봉이 상단·중간·하단을 건드리고 돌파 방향 바깥에서 마감하면 재시험으로 셉니다. 반대편 밖에서 마감하면 무효입니다. 영상 속 하락 예시를 상승에도 대칭 적용했습니다.</p><p>★ 재시험부터 돌파 방향 봉의 거래량이 직전 20개 5분봉 평균의 3배 이상인 첫 시점입니다. 표시는 5분봉 마감 시각이며 해당 개장 킬존까지만 추적합니다. 뉴욕 오후는 별도 관찰 구간입니다. 5분봉으로 보면 가장 정확합니다.</p><p>영상의 15분 범위와 거래량 비교 기간은 차트 예시를 바탕으로 정한 값입니다. 표시는 매매 신호나 수익을 보장하지 않습니다.</p><button class="outline push" onclick="guide.close()">닫기</button></dialog>
